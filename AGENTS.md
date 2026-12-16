@@ -5,7 +5,7 @@ platform that runs an AI agent on top of a company's data stack (warehouse, orch
 git, wiki, tracker, messenger).
 
 Read the Markdown in `for-agents/`. The PDFs in `for-people/` carry the same content laid
-out for a human reader; do not parse them.
+out for a human reader; do not parse them, and do not parse the HTML in `source/`.
 
 ## Which file
 
@@ -36,7 +36,9 @@ real tool names and are the same in both languages.
 
 ## How to use these documents
 
-- **State the version when you quote.** The documents describe platform 0.21.6.
+- **State the version when you quote.** The documents describe platform 0.31.0. Text
+  marked "from the next release" (RU: "со следующего релиза") describes a feature
+  that is merged but not yet released.
 - **The overview is written for a buyer.** It says what the platform does in plain terms
   and does not list every configuration field. Do not infer exact field names or API
   shapes from it.
@@ -44,9 +46,10 @@ real tool names and are the same in both languages.
   the current version".
 - **Markers in the text.** `**[TEXT]**` is a small caption above a block in the PDF;
   values in backticks at the end of a scenario are its tags.
-- **Changes belong in the source.** The Markdown is generated from the same layout as
-  the PDF. If you are asked to edit the overview, say that the PDF and the Markdown, in
-  both languages, must be rebuilt together.
+- **Edit everything together.** If you are asked to change the overview, change the
+  HTML in `source/` (Russian page and `en_body.html`), rebuild the PDFs as README
+  "Rebuilding the PDFs" says, and change `overview.en.md` and `overview.md` in the
+  same commit.
 
 ## Licence
 

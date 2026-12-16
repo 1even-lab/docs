@@ -1,4 +1,4 @@
-<!-- Text version of the 1even Platform overview. For people: for-people/1even-platform-overview.en.pdf. -->
+<!-- Text version of the 1even Platform overview, platform 0.31.0. For people: for-people/1even-platform-overview.en.pdf. -->
 
 # 1even Platform: an AI agent for every team
 
@@ -56,15 +56,15 @@ Ask in a channel or in a direct message. Each channel has a set purpose: answeri
 
 ### Web UI
 
-Chat, proposals waiting for approval, reports, schedules, access management.
+Chat, proposals waiting for approval, reports, team knowledge, schedules, access management. In the chat you can also hand a recurring task over to the platform: it looks at what is connected and proposes a plan.
 
 ### Claude Desktop, Claude Code, Codex, Cursor
 
-They connect to the platform as a tool server. The model reasons on the user's side; permissions and keys stay on the platform.
+They connect to the platform as a tool server. The model reasons on the user's side; permissions and keys stay on the platform. The Access page gives a ready-made script that connects Claude Desktop or Claude Code.
 
 ### Schedules and alerts
 
-A task starts without a person. The result arrives in a channel or a direct message.
+A task starts without a person. The result arrives in a channel, a direct message or by email. A schedule belongs to the person who created it: other members of the project do not see it unless the project allows that.
 
 Four rules built into the architecture
 
@@ -74,7 +74,7 @@ Permissions are checked before every call. The key is injected on the server and
 
 ### Changes are applied after approval
 
-The agent writes a proposal. A person with write access to the project approves it, and the executor applies exactly that version. Code changes go out as a Draft MR.
+The agent writes a proposal. A person with write access to the project approves it, and the executor applies exactly that version. Code changes go out as an MR for review.
 
 ### Each project has its own perimeter
 
@@ -93,8 +93,8 @@ The platform and the permission model are shared. Projects differ: each team has
 | Team | How they work today | Where it breaks down | What the platform adds |
 | Analysts | Claude Code or Cursor connected to the DWH, with their own skills. | Everyone has their own formulas and skills, access runs on personal keys, results stay on the laptop. | A shared metric catalogue and skills from git, queries under a personal account, reports published on the platform. |
 | Product and business | They ask a Slack bot or upload an export into a chat with a model. | The bot runs under a service account; the export goes stale. | An answer from the DWH under their own permissions, with the query and the period. Metric subscriptions. |
-| Data engineers and on-call | They go through the log with an agent in the IDE once they sit down to the incident. | The investigation starts in the morning; context is gathered by hand. | The investigation starts from the alert; the fix arrives as a Draft MR for approval. |
-| Development | AI review in the IDE or in CI. | The reviewer does not know the data conventions or the team's past mistakes. | Review against the repository conventions and project memory: comments in the MR itself, an approval when nothing is broken. |
+| Data engineers and on-call | They go through the log with an agent in the IDE once they sit down to the incident. | The investigation starts in the morning; context is gathered by hand. | The investigation starts from the alert; the fix arrives as an MR after approval. |
+| Development | AI review in the IDE or in CI. | The reviewer does not know the data conventions or the team's past mistakes. | Review against the repository conventions and project memory: in GitLab it can start by itself when an MR is opened, comments go into the MR itself, an approval when nothing is broken. |
 | Finance and restricted areas | Agents are not connected: the data is too sensitive. | The team is left without a tool. | A separate project with its own roles; rows go to direct messages only. |
 | Head of data | Hears about agents in conversation. | No view of who uses what, or whether it helps. | An audit log of calls and an outcome review for each task. |
 | Security and IT | They allow agents case by case or ban them. | Keys sit on laptops; the agent's actions are invisible. | Keys in Vault, sign-in through SSO, every action logged. |
@@ -127,7 +127,7 @@ With the platform
 
 The agent answers in the same thread. The number comes with the SQL query, assumptions, period and filters, so the answer can be checked. The metric formula is defined once in the catalogue, so every calculation uses the same definition.
 
-How it worksThe agent picks a metric from the catalogue and the slice it needs; the metric layer builds the query and adds the mandatory filters and corrections itself. If the catalogue has no such metric, the agent writes SQL with read-only access. The query runs under the asker's role. Rows from the warehouse reach a shared channel only if the channel is marked for them.
+How it worksThe agent picks a metric from the catalogue and the slice it needs; the metric layer builds the query and adds the mandatory filters and corrections itself. If the catalogue has no such metric, the agent writes SQL with read-only access. The query runs under the asker's role. Rows from the warehouse reach a shared channel only if the channel is marked for them. If the data team runs its own quality checks, a line under the answer says that the data it used was flagged, since when, and whether the problem is fixed. The answer itself is never held back.
 
 `product` `business` `analysts` `query_metric`
 
@@ -143,7 +143,7 @@ With the platform
 
 By the time the engineer opens the thread, it already holds an incident card: what failed, the likely cause, the evidence and the proposed fix. The engineer checks the investigation and approves the fix.
 
-How it worksAn alert from a trusted bot starts the agent with a diagnostic set of tools. All of them are read-only: orchestrator runs and logs, repository history, warehouse diagnostics. The agent files the fix as a proposal. After approval it becomes a Draft MR or a tracker task. The agent deploys nothing to production.
+How it worksAn alert from a trusted bot starts the agent with a diagnostic set of tools. All of them are read-only: orchestrator runs and logs, repository history, warehouse diagnostics. The agent files the fix as a proposal. After approval it becomes an MR or a tracker task. The agent deploys nothing to production.
 
 `data engineers` `on-call` `Airflow` `GitLab`
 
@@ -161,11 +161,13 @@ One employee runs the digest from their own client. An HTML dashboard built by a
 
 With the platform
 
-The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. Reports export to PDF and CSV.
+The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. A published report can be taken down and brought back, and from the next release only the author sees a draft until it is published. Reports export to PDF and CSV and can be sent by email to yourself.
 
 How it worksThe simplest option is an answer delivered to a channel on a schedule. A permanent report gets a folder in the project repository with its queries and page, reviewed through an MR. The report's queries run with the permissions of whoever opens it. If a scheduled run produced no answer, recipients get nothing and the owner gets a message with the reason.
 
-`analysts` `business` `metric_digest` `report_build`
+From the next release, a larger question can be run as a research with a built-in method; the result is a report in the Research folder.
+
+`analysts` `business` `metric_digest` `report_build` `research`
 
 Changes to code and data
 
@@ -179,9 +181,9 @@ With the platform
 
 The agent takes the task as far as a proposal with a diff and a rationale. A person with write access to the project answers yes or no in the thread. The version they saw is the one applied. Who approved it and when is stored in a separate table.
 
-How it worksThe agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as a Draft MR. The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.
+How it worksThe agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as an MR that follows the repository's rules (on GitHub, a Draft pull request). The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.
 
-`development` `data engineers` `Draft MR` `approvals` `mr_review`
+`development` `data engineers` `MR` `approvals` `mr_review`
 
 Scenarios
 
@@ -199,9 +201,9 @@ With the platform
 
 The project has a memory: facts, a glossary, conventions, reviewed mistakes. A record can be bound to a table, a metric or a value. It then reaches the agent every time an answer touches that object.
 
-How it worksPeople add records, some are imported from the wiki and the repository, and some the agent proposes itself after finished tasks. Whatever the model proposes goes into a review queue. Duplicates and noise are filtered out automatically; a person approves the rest. A small block of knowledge is assembled for each task. Mandatory conventions and bound records are passed in full. The log shows exactly what the agent received.
+How it worksPeople add records, some are imported from the wiki, the repository and chosen Slack channels, and some the agent proposes itself after finished tasks. When a person saves a record, the platform first shows what the metric catalogue already covers and what the record contradicts. Whatever the model proposes goes into a review queue. A new installation starts with a set of general analytics know-how, and when you connect ClickHouse or Airflow the platform offers the vendor's recommended skills. Duplicates and noise are filtered out automatically; a person approves the rest. A small block of knowledge is assembled for each task. Mandatory conventions and bound records are passed in full. The log shows exactly what the agent received.
 
-`all teams` `memory` `skills from git`
+`all teams` `memory` `skills from git` `Slack channels`
 
 Configuration without a developer
 
@@ -215,7 +217,7 @@ With the platform
 
 An employee describes what is needed in chat or in Claude. The platform does a dry run and shows the result. An administrator approves the proposal in the Inbox, and it starts working.
 
-How it worksProjects, connections, agent prompts, metrics and schedules are stored as configuration. Changes from users follow the same path as the agent's writes: a proposal first, then approval. Industry logic lives in plugins. There is a pack for iGaming today: game catalogue ingestion, dictionary normalisation, industry corrections to metrics.
+How it worksProjects, connections, agent prompts, metrics and schedules are stored as configuration. Changes from users follow the same path as the agent's writes: a proposal first, then approval. Industry logic lives in plugins. There is a pack for iGaming today: game catalogue ingestion and review, dictionary normalisation, industry corrections to metrics.
 
 `head of data` `analysts` `propose_binding` `dry_run_task`
 
@@ -261,7 +263,7 @@ Sign-in goes through corporate SSO. Accounts, roles and project levels can be sy
 
 ### Audit log
 
-Each call records who started it, which agent ran it and what changed. Approvals are stored in a separate table.
+Each call records who started it, which agent ran it and what changed. Approvals are stored in a separate table, and the Inbox shows who approved or rejected each proposal.
 
 ### Model
 
@@ -303,7 +305,7 @@ Where to start
 
 ## You can start with a pilot on one team
 
-The platform tracks outcomes: a task is tied to a goal and a person accepts the result. When the pilot ends you will have a report on how many tasks were completed and accepted.
+The platform tracks outcomes: a task is tied to a goal and a person accepts the result. A set of reference questions with known answers can run on a schedule to show whether answer quality holds. When the pilot ends you will have a report on how many tasks were completed and accepted.
 
 **[Stages]**
 
@@ -329,13 +331,13 @@ The platform tracks outcomes: a task is tied to a goal and a person accepts the 
 
 **[What the platform works with today]**
 
-ClickHouse and DuckDB, Airflow, GitLab, Outline, Asana, Slack, Entra ID and Keycloak.
+ClickHouse and DuckDB, Airflow, GitLab and GitHub, Outline, Asana, Slack, email through Gmail, Entra ID and Keycloak.
 
 **[Limits of the current version]**
 
-- Slack is the only supported messenger. Reports are also available in the web UI, with export to PDF and CSV
+- Slack is the only supported messenger. Results can also go by email, and reports are available in the web UI with export to PDF and CSV
 
-- The OAuth gateway for Claude Desktop is in development
+- Claude Desktop and Claude Code connect with a personal token from the Access page. The built-in connector of claude.ai, which needs sign-in through OAuth, is not supported yet
 
 - For now the 1even.lab team carries out the installation
 

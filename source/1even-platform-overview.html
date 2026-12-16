@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1even Platform — ИИ-агент в каждую команду</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1116; --surface:#1A1F29; --surface-2:#151A22; --border:#2A3140; --text:#F2F4F8; --muted:#8B94A7;
+    --accent:#D6FF3D; --periwinkle:#9D9DD6; --accent-dim:rgba(214,255,61,0.06); --border-active:rgba(214,255,61,0.45);
+    /* Space Grotesk has no Cyrillic: Inter carries Russian headings, Grotesk the Latin and digits. */
+    --head:'Space Grotesk','Inter',sans-serif; --body:'Inter',sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#07090C;color:var(--text);font-family:var(--body);font-size:12.5px;line-height:1.5;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  p{margin:0}
+  .page{position:relative;width:210mm;height:297mm;margin:0 auto 18px;padding:15mm 15mm 17mm;background:var(--bg);overflow:hidden;
+    page-break-after:always;break-after:page;display:flex;flex-direction:column;
+    background-image:linear-gradient(rgba(157,157,214,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(157,157,214,0.035) 1px,transparent 1px);
+    background-size:24mm 24mm}
+  @media print{html,body{background:var(--bg)} .page{margin:0}}
+
+  @page wide{size:A4 landscape;margin:0}
+  .page.wide{page:wide;width:297mm;height:210mm;padding:11mm 13mm 15mm}
+  .page.wide .foot{left:13mm;right:13mm;bottom:7mm}
+  .wm i{font-style:normal;color:var(--accent)}
+  .foot .wm{color:var(--text)}
+  .repo{font-family:var(--mono);font-size:11.5px;color:var(--accent);border:1px solid var(--border-active);border-radius:8px;padding:5px 10px;text-decoration:none;white-space:nowrap}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:11mm}
+  .top .brand{font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:-0.015em}
+  .label,.kicker,.foot{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .top .label{margin-left:auto}
+  .kicker{color:var(--accent);margin-bottom:8px}
+  .foot{position:absolute;left:15mm;right:15mm;bottom:9mm;display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:7px}
+
+  h1{margin:0;font-family:var(--head);font-weight:700;font-size:44px;line-height:1.08;letter-spacing:-0.02em}
+  h2{margin:0 0 9px;font-family:var(--head);font-weight:700;font-size:27px;line-height:1.14;letter-spacing:-0.015em;max-width:26ch}
+  h3{margin:0 0 5px;font-family:var(--head);font-weight:700;font-size:15px;line-height:1.25;letter-spacing:-0.005em}
+  .lede{font-size:14px;line-height:1.55;color:var(--muted);max-width:74ch}
+  .lede b,.card p b,td b,li b{color:var(--text);font-weight:600}
+  .acc{color:var(--accent)} .mute{color:var(--muted)}
+  code{font-family:var(--mono);font-size:10.5px;color:var(--text);background:rgba(157,157,214,0.1);border-radius:4px;padding:1px 5px;white-space:nowrap}
+
+  .grid{display:grid;gap:10px}
+  .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .card{border:1px solid var(--border);border-radius:14px;background:var(--surface-2);padding:13px 15px}
+  .card.a{border-color:var(--border-active);background:var(--accent-dim)}
+  .card p{color:var(--muted);font-size:12px;line-height:1.5}
+  .card p + p{margin-top:5px}
+  .card .label{display:block;margin-bottom:6px}
+  .card .n{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent);display:block;margin-bottom:7px}
+  .mt{margin-top:14px} .mt2{margin-top:22px} .grow{flex:1}
+  .rule{border-left:2px solid var(--accent);padding:2px 0 2px 14px;font-size:15px;line-height:1.45;font-family:var(--head);font-weight:500;max-width:60ch}
+
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;padding:0 10px 8px 0}
+  td{border-top:1px solid var(--border);padding:9px 10px 9px 0;vertical-align:top;color:var(--muted);line-height:1.45}
+  td:first-child{color:var(--text);font-weight:600}
+  td.y{color:var(--accent);font-family:var(--mono);font-size:10.5px} td.n,td.p{font-family:var(--mono);font-size:10.5px}
+  th.us,td.us{background:var(--accent-dim)} td.us{padding-left:10px} th.us{padding-left:10px;color:var(--accent)}
+
+  /* use case */
+  .uc{border:1px solid var(--border);border-radius:16px;background:var(--surface-2);padding:16px 18px;flex:1;display:flex;flex-direction:column}
+  .uc + .uc{margin-top:12px}
+  .uc h3{font-size:19px;line-height:1.2;margin-bottom:10px;max-width:34ch}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .ba > div{border-radius:10px;padding:10px 12px;border:1px solid var(--border);background:var(--bg)}
+  .ba > div.after{border-color:var(--border-active);background:var(--accent-dim)}
+  .ba p{font-size:12px;color:var(--muted);line-height:1.5}
+  .ba .after p{color:var(--text)}
+  .how{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .how .label{display:inline;margin-right:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:10px}
+  .chip{font-family:var(--mono);font-size:9.5px;border:1px solid #3A4358;border-radius:999px;padding:2px 8px;color:var(--text);white-space:nowrap}
+  .chip.a{border-color:var(--border-active);color:var(--accent)}
+
+  /* diagram */
+  .flow{display:grid;grid-template-columns:0.8fr 0.9fr 1fr 1.7fr 0.95fr 0.95fr;gap:15px;align-items:stretch}
+  .node{position:relative;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:10px 10px}
+  .node + .node::before{content:"→";position:absolute;left:-14px;top:50%;transform:translateY(-50%);font-family:var(--mono);color:var(--accent);font-size:12px}
+  .node.a{border-color:var(--border-active)} .node.v{border-color:rgba(157,157,214,0.6)}
+  .node b{display:block;font-family:var(--head);font-size:12.5px;margin-bottom:5px}
+  .node span{display:block;font-family:var(--body);font-size:10.5px;color:var(--muted);line-height:1.55}
+  .band{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:10px 14px;margin-top:10px;display:flex;gap:14px;align-items:baseline}
+  .band b{font-family:var(--head);font-size:12.5px;white-space:nowrap} .band span{font-size:11.5px;color:var(--muted)}
+  .todo{border:1px dashed var(--accent);border-radius:8px;color:var(--accent);font-family:var(--mono);font-size:10px;padding:3px 8px;display:inline-block}
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:0 0 11px 34px;font-size:12px;color:var(--muted);line-height:1.5}
+  ol.steps li::before{content:"0" counter(s);position:absolute;left:0;top:1px;font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em}
+  ul.dot{margin:0;padding:0 0 0 15px;color:var(--muted);font-size:12px;line-height:1.5}
+  ul.dot li{margin:4px 0} ul.dot li::marker{color:#3A4358}
+
+  .cover{justify-content:space-between}
+  .cover .motif{position:absolute;right:-30mm;top:38mm;width:150mm;height:150mm;opacity:.5}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="mark" fill="none">
+      <path d="M2 14 Q15 3 28 14 Q15 25 2 14 Z" stroke="#F2F4F8" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#D6FF3D"/>
+      <line x1="32.5" y1="5.5" x2="32.5" y2="22.5" stroke="#F2F4F8" stroke-width="1.5"/>
+      <path d="M37 14 Q50 3 63 14 Q50 25 37 14 Z" stroke="#F2F4F8" stroke-width="2"/><circle cx="50" cy="14" r="5" fill="#D6FF3D"/>
+      <line x1="67.5" y1="5.5" x2="67.5" y2="22.5" stroke="#F2F4F8" stroke-width="1.5"/>
+      <path d="M72 14 Q85 3 98 14 Q85 25 72 14 Z" stroke="#F2F4F8" stroke-width="2"/><circle cx="85" cy="14" r="5" fill="#D6FF3D"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 01 COVER -->
+<section class="page cover">
+  <svg class="motif" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="200" cy="200" r="60" stroke="#2A3140"/><circle cx="200" cy="200" r="110" stroke="#2A3140"/>
+    <circle cx="200" cy="200" r="160" stroke="#2A3140"/><circle cx="200" cy="200" r="198" stroke="#2A3140" stroke-dasharray="3 6"/>
+    <circle cx="200" cy="200" r="7" fill="#D6FF3D"/>
+    <circle cx="260" cy="200" r="4" fill="#9D9DD6"/><circle cx="122" cy="122" r="4" fill="#9D9DD6"/><circle cx="200" cy="360" r="4" fill="#9D9DD6"/>
+    <circle cx="339" cy="120" r="4" fill="#9D9DD6"/><circle cx="90" cy="200" r="4" fill="#D6FF3D"/><circle cx="278" cy="278" r="4" fill="#D6FF3D"/>
+  </svg>
+  <div class="top"><svg viewBox="0 0 100 28" width="71" height="20"><use href="#mark"/></svg><span class="brand wm" style="font-size:18px">1even<i>.lab</i></span><span class="label">Data &amp; AI lab · обзор продукта · 2026</span></div>
+  <div>
+    <p class="kicker">1even Platform · self-hosted платформа ИИ-агентов</p>
+    <h1 style="max-width:15ch">ИИ-агент<br>в каждую команду</h1>
+    <p class="lede" style="margin-top:18px;font-size:15.5px;max-width:58ch;color:var(--text)">Разворачивается в вашей инфраструктуре и подключается к DWH, Airflow, git, Slack и другим системам. Агент отвечает на вопросы по данным, диагностирует сбои пайплайнов и готовит изменения. Действует в пределах прав пользователя; изменения в коде, данных и настройках выполняются после одобрения.</p>
+    <div class="grid g3 mt2" style="max-width:165mm">
+      <div class="card"><span class="n">ГДЕ РАБОТАЕТ</span><p>На вашем сервере, в Docker Compose. Модель вы выбираете сами. Лицензия MIT.</p></div>
+      <div class="card"><span class="n">С КАКИМИ ПРАВАМИ</span><p>С правами спросившего. Если у человека нет доступа к таблице, агент её не прочитает.</p></div>
+      <div class="card"><span class="n">КАК ПИШЕТ</span><p>Сам ничего не меняет. Готовит изменение и ждёт, пока его одобрит человек с правом записи.</p></div>
+    </div>
+    <div style="display:flex;gap:22px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);max-width:165mm">
+      <span class="brand wm" style="font-size:20px">1even<i>.lab</i></span>
+      <a class="repo" href="https://github.com/1even-lab">github.com/1even-lab</a>
+    </div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>2026</span></div>
+</section>
+
+<!-- 02 PROBLEM -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">01 · Проблема</span></div>
+  <p class="kicker">Зачем это нужно</p>
+  <h2 style="max-width:30ch">Команды уже пользуются ИИ-агентами, и у каждой он свой</h2>
+  <p class="lede">У аналитика агент стоит в IDE, дежурные завели бота в Slack, продакт выгружает данные в чат. Пользы от этого много. Проблемы начинаются, когда такой агент становится частью рабочего процесса.</p>
+
+  <div class="grid g2 mt2">
+    <div class="card"><h3>Регулярная работа висит на одном ноутбуке</h3><p>Утренний дайджест или еженедельный отчёт запускается из клиента одного сотрудника, на его токенах. Пока он в отпуске, отчёт не приходит, и никто не знает, как его перезапустить.</p></div>
+    <div class="card"><h3>Бот показывает данные тем, кому они не положены</h3><p>Бот ходит в хранилище под общей сервисной учёткой, поэтому отвечает любому, кто спросил, и ответ видит весь канал. В логах хранилища при этом один и тот же логин, так что выяснить, кто запрашивал данные, уже нельзя.</p></div>
+    <div class="card"><h3>Агент не знает правил, которые знает команда</h3><p>Обязательный фильтр, поправка к метрике, таблицы, которые нельзя соединять напрямую. Всё это есть в головах и в старых тредах. Агент об этом не знает и выдаёт число, которое выглядит правильным.</p></div>
+    <div class="card"><h3>Изменения от агента никто не проверяет</h3><p>Если агенту дали право записи, он меняет код, данные или конфигурацию без ревью. Потом сложно понять, что именно изменилось и по чьей просьбе.</p></div>
+  </div>
+
+
+  <div class="grow"></div>
+  <p class="rule">Сотрудники уже используют агентов; задача компании — сделать эту работу управляемой. 1even Platform даёт для этого общую модель прав и общий журнал действий.</p>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>02</span></div>
+</section>
+
+<!-- 03 SOLUTION -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">02 · Решение</span></div>
+  <p class="kicker">Что такое 1even Platform</p>
+  <h2 style="max-width:30ch">Агент работает на сервере компании и подчиняется её правилам доступа</h2>
+  <p class="lede">Платформа подключается к системам, которые у вас уже есть: хранилище, оркестратор, git, вики, трекер, мессенджер. Интерактивные запросы выполняются с учётом прав пользователя, задачи по расписанию — под ролью проекта. Все действия агента попадают в журнал.</p>
+
+  <p class="label mt2" style="margin-bottom:8px">Как с ним работают</p>
+  <div class="grid g2">
+    <div class="card"><h3>Slack</h3><p>Вопрос можно задать в канале или в личных сообщениях. Для каждого канала задано, что в нём разрешено: отвечать на вопросы, доставлять отчёты или следить за алертами.</p></div>
+    <div class="card"><h3>Веб-интерфейс</h3><p>Чат, список предложений на одобрение, отчёты, знания команды, расписания, управление доступом. В чате можно передать платформе повторяющуюся задачу: она смотрит, что подключено, и предлагает план.</p></div>
+    <div class="card"><h3>Claude Desktop, Claude Code, Codex, Cursor</h3><p>Подключаются к платформе как к серверу инструментов. Рассуждает модель на стороне пользователя, а права и ключи остаются на платформе. На странице Access есть готовый скрипт, который подключает Claude Desktop или Claude Code.</p></div>
+    <div class="card"><h3>Расписание и алерты</h3><p>Задача запускается без участия человека. Результат приходит в канал, в личные сообщения или на почту. Расписание принадлежит тому, кто его создал: другие участники проекта его не видят, если проект это не разрешает.</p></div>
+  </div>
+
+  <p class="label mt2" style="margin-bottom:8px">Четыре правила, зашитые в архитектуру</p>
+  <div class="grid g2">
+    <div class="card a"><h3>Все внешние вызовы идут через один гейт</h3><p>Перед каждым вызовом проверяются права. Ключ подставляется на сервере, вызов записывается в журнал.</p></div>
+    <div class="card a"><h3>Изменения выполняются после одобрения</h3><p>Агент оформляет предложение. Его одобряет человек с правом записи на проект, после чего исполнитель применяет именно этот вариант. Изменения в коде уходят как MR на ревью.</p></div>
+    <div class="card a"><h3>У каждого проекта свой периметр</h3><p>Источники данных, метрики, каналы, роли в хранилище и ключи заданы на проект. Если проект в запросе не определён, платформа отказывает.</p></div>
+    <div class="card a"><h3>Знание проходит ревью</h3><p>Запись, которую предложила модель, становится рабочей после того, как её утвердил человек. Агент получает под задачу небольшую выборку из этого знания.</p></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>03</span></div>
+</section>
+
+<!-- 04 TEAMS -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">03 · Кому</span></div>
+  <p class="kicker">Команды</p>
+  <h2>Что агент делает для разных команд</h2>
+  <p class="lede">Платформа и модель прав общие для всех. Отличаются проекты: у каждой команды свои источники, метрики и каналы.</p>
+
+  <table class="mt2">
+    <tr><th style="width:17%">Команда</th><th style="width:25%">Как работает сегодня</th><th style="width:26%">Во что упирается</th><th class="us">Что добавляет платформа</th></tr>
+    <tr><td>Аналитики</td><td>Claude Code или Cursor с подключением к DWH и своими скиллами.</td><td>Формулы и скиллы у каждого свои, доступ по личным ключам, результат остаётся на ноутбуке.</td><td class="us" style="color:var(--text)">Общий каталог метрик и скиллы из git, запросы под личной учёткой, отчёт публикуется на платформе.</td></tr>
+    <tr><td>Продукт и бизнес</td><td>Спрашивают у бота в Slack или загружают выгрузку в чат с моделью.</td><td>Бот работает под сервисной учёткой, выгрузка устаревает.</td><td class="us" style="color:var(--text)">Ответ из DWH под своими правами, с запросом и периодом. Подписка на метрики.</td></tr>
+    <tr><td>Дата-инженеры и дежурные</td><td>Разбирают лог с агентом в IDE, когда уже сели за инцидент.</td><td>Разбор начинается утром, контекст собирается вручную.</td><td class="us" style="color:var(--text)">Разбор запускается от алерта, исправление приходит как MR после одобрения.</td></tr>
+    <tr><td>Разработка</td><td>ИИ-ревью в IDE или в CI.</td><td>Ревьюер не знает конвенций по данным и прошлых ошибок команды.</td><td class="us" style="color:var(--text)">Ревью по конвенциям репозитория и памяти проекта: в GitLab может запускаться само при открытии MR, замечания в самом MR, апрув, если нарушений нет.</td></tr>
+    <tr><td>Финансы и закрытые контуры</td><td>Агентов не подключают: данные слишком чувствительные.</td><td>Команда остаётся без инструмента.</td><td class="us" style="color:var(--text)">Отдельный проект со своими ролями, строки только в личные сообщения.</td></tr>
+    <tr><td>Руководитель данных</td><td>Узнаёт об агентах из разговоров.</td><td>Не видно, кто чем пользуется и есть ли результат.</td><td class="us" style="color:var(--text)">Журнал вызовов и оценка результата по задачам.</td></tr>
+    <tr><td>Безопасность и ИТ</td><td>Разрешают точечно или запрещают.</td><td>Ключи лежат на ноутбуках, действий агента не видно.</td><td class="us" style="color:var(--text)">Ключи в Vault, вход через SSO, каждое действие в журнале.</td></tr>
+  </table>
+
+  <div class="card mt2">
+    <span class="label">Как подключается новая команда</span>
+    <ol class="steps" style="margin-top:8px">
+      <li>Администратор создаёт проект и указывает источники данных.</li>
+      <li>Владелец проекта описывает метрики и добавляет каналы Slack.</li>
+      <li>Участникам выдают уровень доступа: чтение или запись.</li>
+      <li style="padding-bottom:0">Команда задаёт первые вопросы, а недостающие правила записывает в память проекта.</li>
+    </ol>
+  </div>
+  <p class="mute mt" style="font-size:12px;max-width:80ch">Новый сценарий команда может описать сама, из чата или из Claude. Перед включением его проверяют пробным прогоном, затем его одобряет администратор.</p>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>04</span></div>
+</section>
+
+<!-- 05 USE CASES 1-2 -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">04 · Сценарии</span></div>
+  <p class="kicker">Сценарии</p>
+  <h2 style="margin-bottom:14px">Вопросы по данным и инциденты</h2>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Ответы на вопросы по данным</p>
+    <h3 style="max-width:44ch">Сотрудник задаёт вопрос в Slack и получает число с запросом, по которому оно посчитано</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Сейчас</p><p>Вопрос уходит аналитику и ждёт своей очереди. Ответ приходит на следующий день, обычно одним числом. Если тот же вопрос задать другому аналитику, число может получиться другим.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">С платформой</p><p>Агент отвечает в том же треде. К числу приложены SQL-запрос, допущения, период и фильтры, так что ответ можно проверить. Формула метрики описана один раз в каталоге, поэтому расчёт опирается на единое определение метрики.</p></div>
+    </div>
+    <p class="how"><span class="label">Как устроено</span>Агент выбирает метрику из каталога и нужный срез, а запрос собирает метрик-слой, который сам добавляет обязательные фильтры и поправки. Если метрики в каталоге нет, агент пишет SQL сам, с доступом только на чтение. Запрос выполняется под ролью спросившего. В общий канал строки из хранилища попадают, только если канал для этого помечен. Если у команды данных есть свои проверки качества, под ответом появляется строка: данные, на которые он опирается, помечены как проблемные, с какого момента и исправлено ли это. Сам ответ при этом никогда не задерживается.</p>
+    <div class="chips"><span class="chip a">продукт</span><span class="chip a">бизнес</span><span class="chip a">аналитики</span><span class="chip">query_metric</span></div>
+  </div>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Разбор инцидентов</p>
+    <h3 style="max-width:44ch">Когда падает пайплайн, разбор появляется в треде алерта</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Сейчас</p><p>Алерт приходит ночью и лежит до утра. Утром дежурный открывает лог, ищет последний коммит, проверяет нагрузку на хранилище. С этого начинается его рабочий день.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">С платформой</p><p>К моменту, когда дежурный открывает тред, в нём уже есть карточка инцидента: что упало, вероятная причина, на чём основан вывод и какое исправление предлагается. Дежурный проверяет разбор и одобряет исправление.</p></div>
+    </div>
+    <p class="how"><span class="label">Как устроено</span>Алерт от доверенного бота запускает агента с диагностическим набором инструментов. Все они работают на чтение: запуски и логи оркестратора, история репозитория, диагностика хранилища. Исправление агент оформляет как предложение. После одобрения оно превращается в MR или в задачу в трекере. В прод агент ничего не выкатывает.</p>
+    <div class="chips"><span class="chip a">дата-инженеры</span><span class="chip a">дежурные</span><span class="chip">Airflow</span><span class="chip">GitLab</span></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>05</span></div>
+</section>
+
+<!-- 06 USE CASES 3-4 -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">04 · Сценарии</span></div>
+  <p class="kicker">Сценарии</p>
+  <h2 style="margin-bottom:14px">Отчёты и изменения</h2>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Отчёты и расписания</p>
+    <h3 style="max-width:44ch">Отчёты и дайджесты запускаются на сервере и публикуются на платформе</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Сейчас</p><p>Дайджест запускает один сотрудник из своего клиента. HTML-дашборд, который собрал агент, пересылают файлом. У такого отчёта нет адреса, прав доступа и истории версий, а создавать для него отдельный BI-дашборд нецелесообразно.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">С платформой</p><p>Расписание живёт на сервере. Отчёт открывается как страница на платформе, доступ к нему определяется уровнем на проекте. У каждой версии есть автор, предыдущую можно вернуть. Опубликованный отчёт можно снять и вернуть, а со следующего релиза черновик до публикации видит только автор. Отчёт выгружается в PDF и CSV и отправляется себе на почту.</p></div>
+    </div>
+    <p class="how"><span class="label">Как устроено</span>Самый простой вариант: ответ на вопрос приходит в канал по расписанию. Для постоянного отчёта заводится папка в репозитории проекта с запросами и страницей, она проходит ревью через MR. Запросы отчёта выполняются с правами того, кто его открыл. Если прогон по расписанию не дал ответа, получателям он не уходит, а владелец получает сообщение с причиной. Со следующего релиза большой вопрос можно вести как исследование по встроенному методу, результат — отчёт в папке Research.</p>
+    <div class="chips"><span class="chip a">аналитики</span><span class="chip a">бизнес</span><span class="chip">metric_digest</span><span class="chip">report_build</span><span class="chip">research</span></div>
+  </div>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Изменения в коде и данных</p>
+    <h3 style="max-width:44ch">Агент готовит изменение, применяет его исполнитель после одобрения</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Сейчас</p><p>Если агенту запрещена запись, после диагноза всю работу делает человек. Если запись разрешена, изменения появляются без ревью.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">С платформой</p><p>Агент доводит задачу до предложения с диффом и обоснованием. Человек с правом записи на проект отвечает в треде «да» или «нет». Применяется тот вариант, который он видел. Кто и когда одобрил, записывается в отдельную таблицу.</p></div>
+    </div>
+    <p class="how"><span class="label">Как устроено</span>Инструмента записи у агента нет, есть только инструменты для предложений. После предложения задача встаёт на паузу. Когда приходит одобрение, исполнитель применяет предложение без повторного вызова модели и перед этим проверяет, что исходный файл не изменился. Изменения в коде открываются как MR по правилам репозитория (на GitHub — Draft pull request). Исключение одно — ревьюер MR. Он только сверяет чужой MR с записанными правилами репозитория, поэтому пишет тред в MR сам и ставит апрув, если нарушений нет. Апрув рекомендательный, мерж решает человек.</p>
+    <div class="chips"><span class="chip a">разработка</span><span class="chip a">дата-инженеры</span><span class="chip">MR</span><span class="chip">approvals</span><span class="chip">mr_review</span></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>06</span></div>
+</section>
+
+<!-- 07 USE CASES 5-6 -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">04 · Сценарии</span></div>
+  <p class="kicker">Сценарии</p>
+  <h2 style="margin-bottom:14px">Память команды и настройка</h2>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Память команды</p>
+    <h3 style="max-width:44ch">Правила работы с данными хранятся в проекте и попадают к агенту вместе с данными</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Сейчас</p><p>Как считать метрику и какие у таблицы оговорки, знают два-три человека. Часть этого записана в старых тредах. Агент этих правил не видит и повторяет ошибки, которые уже разбирала команда.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">С платформой</p><p>У проекта есть память: факты, глоссарий, конвенции, разобранные ошибки. Запись можно привязать к таблице, метрике или значению. Тогда она приходит к агенту каждый раз, когда ответ затрагивает этот объект.</p></div>
+    </div>
+    <p class="how"><span class="label">Как устроено</span>Записи добавляют люди, часть импортируется из вики, репозитория и выбранных Slack-каналов, часть агент предлагает сам после завершённых задач. Когда человек сохраняет запись, платформа сначала показывает, что уже есть в каталоге метрик и чему запись противоречит. Предложенное моделью попадает в очередь на ревью. Новая установка начинается с набора общих знаний по аналитике, а при подключении ClickHouse или Airflow платформа предлагает рекомендованные скиллы от их разработчиков. Дубли и шум отсеиваются автоматически, остальное утверждает человек. Под каждую задачу собирается небольшой блок знания. Обязательные конвенции и привязанные записи передаются целиком. Что именно получил агент, видно в журнале.</p>
+    <div class="chips"><span class="chip a">все команды</span><span class="chip">память</span><span class="chip">скиллы из git</span><span class="chip">Slack-каналы</span></div>
+  </div>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Настройка без разработчика</p>
+    <h3 style="max-width:44ch">Новый отчёт, расписание или канал добавляются через настройки</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Сейчас</p><p>Чтобы добавить отчёт или подключить канал, команда ставит задачу разработчикам и ждёт релиза.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">С платформой</p><p>Сотрудник описывает, что нужно, в чате или в Claude. Платформа делает пробный прогон и показывает результат. Администратор одобряет предложение в разделе «Входящие», после этого оно начинает работать.</p></div>
+    </div>
+    <p class="how"><span class="label">Как устроено</span>Проекты, подключения, промпты агентов, метрики и расписания хранятся как конфигурация. Изменения от пользователей проходят тот же путь, что и записи агента: сначала предложение, затем одобрение. Отраслевая логика вынесена в плагины. Сейчас есть пакет для iGaming: загрузка и проверка каталогов игр, нормализация справочников, отраслевые поправки к метрикам.</p>
+    <div class="chips"><span class="chip a">руководитель данных</span><span class="chip a">аналитики</span><span class="chip">propose_binding</span><span class="chip">dry_run_task</span></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>07</span></div>
+</section>
+
+<!-- 08 TRUST -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">05 · Доступ и безопасность</span></div>
+  <p class="kicker">Для службы безопасности</p>
+  <h2 style="max-width:30ch">Агент получает права того, кто к нему обратился</h2>
+  <p class="lede">Вызов инструмента проходит, когда его разрешают три проверки одновременно. Если не определён человек, его роль или уровень на проекте, вызов отклоняется.</p>
+
+  <div class="grid g3 mt2">
+    <div class="card a"><span class="n">ПРОВЕРКА 1</span><h3>Набор инструментов агента</h3><p>Определяется тем, откуда пришёл запрос. Текст запроса на него не влияет, поэтому попросить агента взять другой инструмент не получится.</p></div>
+    <div class="card a"><span class="n">ПРОВЕРКА 2</span><h3>Роль человека</h3><p>Роль в организации задаёт классы операций. Если в настройках указана неизвестная роль, человек получает минимальные права.</p></div>
+    <div class="card a"><span class="n">ПРОВЕРКА 3</span><h3>Уровень на проекте</h3><p>Три значения: нет доступа, чтение, запись. Проект, на который никому не выдан уровень, закрыт для всех, кроме администратора.</p></div>
+  </div>
+
+  <div class="grid g2 mt">
+    <div class="card"><h3>Запросы в хранилище</h3><p>При подключении из Claude запрос выполняется под личной учётной записью человека. Действуют его гранты и построчные политики, в логах хранилища виден его логин. Если роли в хранилище у человека нет, запрос отклоняется, в том числе для администратора.</p></div>
+    <div class="card"><h3>Данные в общих каналах</h3><p>В личных сообщениях данные доступны в пределах прав пользователя и ограничений источника. В канал агент отправит строки из хранилища, если канал помечен для таких данных, относится к тому же проекту и Slack подтверждает, что он внутренний.</p></div>
+    <div class="card"><h3>Ключи</h3><p>Агент видит только имена ключей. Значение ключа не передаётся модели; сервер подставляет его при разрешённом вызове. В ответы, логи и трассы оно не попадает.</p></div>
+    <div class="card"><h3>Учётные записи и роли</h3><p>Вход идёт через корпоративный SSO. Учётки, роли и уровни на проектах можно синхронизировать с группами каталога. Если каталог недоступен, платформа ничего не меняет. Если человека убрали из группы, доступ снимается.</p></div>
+    <div class="card"><h3>Журнал</h3><p>По каждому вызову записано, кто его инициировал, какой агент выполнял и что изменилось. Одобрения хранятся в отдельной таблице, а во входящих видно, кто одобрил или отклонил каждое предложение.</p></div>
+    <div class="card"><h3>Модель</h3><p>Модель подключается через LiteLLM, можно использовать локальную. С облачной моделью контекст задачи передаётся её провайдеру, это нужно учитывать при выборе.</p></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>08</span></div>
+</section>
+
+<!-- 09 ARCHITECTURE -->
+<section class="page wide">
+  <div class="top" style="margin-bottom:6mm"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">06 · Архитектура</span></div>
+  <div style="display:flex;align-items:baseline;gap:18px;margin-bottom:4mm">
+    <h2 style="margin:0;white-space:nowrap;max-width:none">Как проходит запрос</h2>
+    <p class="lede" style="font-size:12.5px;max-width:none">Запрос из любого источника проходит одни и те же этапы: вход, проверка прав, выполнение, вызов внешних систем через гейт.</p>
+  </div>
+  <!-- DIAGRAM: generated by gen_diagram.py -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 812" style="display:block;width:100%;height:auto" role="img" aria-label="Путь запроса через 1even Platform">
+<defs>
+  <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(214,255,61,0.05)"/><stop offset="0.55" stop-color="rgba(157,157,214,0.03)"/><stop offset="1" stop-color="rgba(157,157,214,0.015)"/></linearGradient>
+  <marker id="arl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D6FF3D"/></marker>
+  <marker id="arm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8B94A7"/></marker>
+  <marker id="arv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9D9DD6"/></marker>
+</defs>
+<rect x="204" y="96" width="196" height="354" rx="16" fill="rgba(214,255,61,0.025)" stroke="#D6FF3D" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="20" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ЗАПРОС</text>
+<rect x="20" y="96" width="158" height="226" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="34" y="118" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ЛЮДИ</text>
+<text x="34" y="140" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">Slack</text>
+<text x="34" y="161" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">веб-интерфейс</text>
+<text x="34" y="182" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">Claude Desktop</text>
+<text x="34" y="203" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">Claude Code</text>
+<text x="34" y="224" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">REST API</text>
+<text x="34" y="257" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">БЕЗ ЧЕЛОВЕКА</text>
+<text x="34" y="279" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">расписание</text>
+<text x="34" y="300" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">алерт</text>
+<text x="20" y="346" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#9D9DD6" text-anchor="start">Модель может работать на</text>
+<text x="20" y="362" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#9D9DD6" text-anchor="start">стороне клиента. Права и</text>
+<text x="20" y="378" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#9D9DD6" text-anchor="start">журнал всегда на</text>
+<text x="20" y="394" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#9D9DD6" text-anchor="start">платформе.</text>
+<text x="204" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">ПЕРИМЕТР</text>
+<rect x="216" y="110" width="172" height="114" rx="12" fill="rgba(214,255,61,0.04)" stroke="#D6FF3D" stroke-width="1"/>
+<text x="230" y="134" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Вход</text>
+<text x="230" y="154" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Корпоративный SSO.</text>
+<text x="230" y="172" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">MFA и политика</text>
+<text x="230" y="190" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">устройств остаются у</text>
+<text x="230" y="208" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">вас.</text>
+<rect x="216" y="234" width="172" height="96" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="230" y="258" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Токен</text>
+<text x="230" y="278" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Открывает одну</text>
+<text x="230" y="296" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">плоскость: REST, /mcp</text>
+<text x="230" y="314" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">или раннер проекта.</text>
+<rect x="216" y="340" width="172" height="96" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="230" y="364" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Сеть</text>
+<text x="230" y="384" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Платформа доступна из</text>
+<text x="230" y="402" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">вашей сети или через</text>
+<text x="230" y="420" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">туннель.</text>
+<line x1="182" y1="230" x2="199" y2="230" stroke="#8B94A7" stroke-width="1.4" marker-end="url(#arm)"/>
+<rect x="428" y="96" width="878" height="696" rx="18" fill="url(#inside)" stroke="#2A3140"/>
+<text x="444" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">1EVEN PLATFORM · ВНУТРИ ВАШЕЙ СЕТИ</text>
+<line x1="404" y1="230" x2="439" y2="230" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<text x="444" y="122" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">КТО СПРАШИВАЕТ</text>
+<rect x="444" y="134" width="184" height="112" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="458" y="158" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Роль в организации</text>
+<text x="458" y="178" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">viewer · user ·</text>
+<text x="458" y="195" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">data_analyst ·</text>
+<text x="458" y="212" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">developer · devops ·</text>
+<text x="458" y="229" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">data_steward · admin</text>
+<rect x="444" y="256" width="184" height="97" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="458" y="280" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Уровень на проекте</text>
+<text x="458" y="300" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">none &lt; read &lt; write</text>
+<text x="458" y="319" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Нужны и роль, и</text>
+<text x="458" y="337" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">уровень.</text>
+<rect x="444" y="363" width="184" height="96" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="458" y="387" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Роль в хранилище</text>
+<text x="458" y="407" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Какие строки вернутся,</text>
+<text x="458" y="425" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">решают гранты</text>
+<text x="458" y="443" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">хранилища.</text>
+<rect x="444" y="469" width="184" height="96" rx="12" fill="rgba(157,157,214,0.05)" stroke="#9D9DD6" stroke-width="1"/>
+<text x="458" y="493" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Отказ по умолчанию</text>
+<text x="458" y="513" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Нет человека, проекта</text>
+<text x="458" y="531" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">или уровня: вызов</text>
+<text x="458" y="549" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">отклоняется.</text>
+<text x="662" y="122" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">КАК ВЫПОЛНЯЕТСЯ РАБОТА</text>
+<rect x="662" y="134" width="418" height="160" rx="12" fill="#151A22" stroke="#D6FF3D"/>
+<text x="676" y="156" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">РЕЖИМ 1</text>
+<text x="676" y="178" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Разговорная петля</text>
+<text x="676" y="198" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Менеджер с инструментами чтения: метрики, SQL, логи</text>
+<text x="676" y="216" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">пайплайнов, вики, репозиторий. Записать он не может, может</text>
+<text x="676" y="234" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">предложить.</text>
+<rect x="676" y="254" width="52" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="702.0" y="271" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">чтение</text>
+<line x1="730" y1="267" x2="740" y2="267" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="742" y="254" width="71" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="777.5" y="271" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">propose_*</text>
+<line x1="815" y1="267" x2="825" y2="267" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="827" y="254" width="71" height="26" rx="7" fill="#1A1F29" stroke="#D6FF3D" stroke-width="1"/>
+<text x="862.5" y="271" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">одобрение</text>
+<line x1="900" y1="267" x2="910" y2="267" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="912" y="254" width="83" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="953.5" y="271" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">исполнитель</text>
+<line x1="997" y1="267" x2="1007" y2="267" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="1009" y="254" width="64" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="1041.0" y="271" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">Draft MR</text>
+<rect x="662" y="306" width="418" height="142" rx="12" fill="#151A22" stroke="#2A3140"/>
+<text x="676" y="328" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">РЕЖИМ 2</text>
+<text x="676" y="350" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Графы</text>
+<text x="676" y="370" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Фиксированные сценарии: анализ, отчёты, дайджесты,</text>
+<text x="676" y="388" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">проверки качества, синхронизации.</text>
+<rect x="676" y="408" width="52" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="702.0" y="425" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">triage</text>
+<line x1="730" y1="421" x2="740" y2="421" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="742" y="408" width="58" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="771.0" y="425" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">analyst</text>
+<line x1="802" y1="421" x2="812" y2="421" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="814" y="408" width="52" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="840.0" y="425" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">review</text>
+<line x1="868" y1="421" x2="878" y2="421" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="880" y="408" width="64" height="26" rx="7" fill="#1A1F29" stroke="#D6FF3D" stroke-width="1"/>
+<text x="912.0" y="425" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">artifact</text>
+<rect x="662" y="460" width="418" height="146" rx="12" fill="#151A22" stroke="#2A3140"/>
+<text x="676" y="482" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">РЕЖИМ 3</text>
+<text x="676" y="504" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Роутер /mcp</text>
+<text x="676" y="524" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Рассуждает модель клиента. Платформа проверяет права,</text>
+<text x="676" y="542" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">подставляет ключи и возвращает данные вместе со знанием о</text>
+<text x="676" y="560" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">них.</text>
+<text x="676" y="590" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="start">query_metric · clickhouse_query · memory_search</text>
+<line x1="632" y1="214.0" x2="657" y2="214.0" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<text x="1114" y="122" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ГЕЙТ</text>
+<rect x="1114" y="134" width="176" height="174" rx="12" fill="rgba(157,157,214,0.05)" stroke="#9D9DD6"/>
+<text x="1128" y="158" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">mcp_call</text>
+<text x="1140" y="186" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">права на каждый вызов</text>
+<circle cx="1131" cy="182" r="2" fill="#9D9DD6"/>
+<text x="1140" y="207" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">проект, которого</text>
+<text x="1140" y="224" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">касается вызов</text>
+<circle cx="1131" cy="203" r="2" fill="#9D9DD6"/>
+<text x="1140" y="245" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">ключ из Vault, на</text>
+<text x="1140" y="262" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">сервере</text>
+<circle cx="1131" cy="241" r="2" fill="#9D9DD6"/>
+<text x="1140" y="283" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">запись в журнал</text>
+<circle cx="1131" cy="279" r="2" fill="#9D9DD6"/>
+<rect x="1114" y="318" width="146" height="114" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="1128" y="342" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Vault</text>
+<text x="1128" y="362" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Агент видит имена</text>
+<text x="1128" y="380" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">ключей. Значения</text>
+<text x="1128" y="398" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">в модель не</text>
+<text x="1128" y="416" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">попадают.</text>
+<path d="M 1084 214.0 H 1097 V 221.0 H 1109" fill="none" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<path d="M 1084 377.0 H 1097 V 221.0 H 1109" fill="none" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<path d="M 1084 533.0 H 1097 V 221.0 H 1109" fill="none" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<rect x="444" y="640" width="428" height="116" rx="12" fill="rgba(214,255,61,0.04)" stroke="#D6FF3D" stroke-width="1"/>
+<text x="458" y="662" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">ЗНАНИЕ</text>
+<text x="458" y="684" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Что агент знает до ответа</text>
+<text x="458" y="704" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Карта данных проекта, каталог метрик, память и скиллы. Под</text>
+<text x="458" y="722" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">задачу собирается небольшой блок. Записи, предложенные</text>
+<text x="458" y="740" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">моделью, утверждает человек.</text>
+<rect x="888" y="640" width="402" height="134" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="902" y="662" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ЖУРНАЛ</text>
+<text x="902" y="684" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Что записывается</text>
+<text x="902" y="704" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">agent_interactions · agent_audit · approvals ·</text>
+<text x="902" y="721" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">work_outcomes</text>
+<text x="902" y="740" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Шаги агента, вызовы инструментов, одобрения и оценка</text>
+<text x="902" y="758" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">результата.</text>
+<line x1="752" y1="636" x2="752" y2="611" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<text x="760" y="628" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#D6FF3D" text-anchor="start">знание под задачу</text>
+<line x1="1276" y1="312" x2="1276" y2="635" stroke="#9D9DD6" stroke-width="1.4" marker-end="url(#arv)" stroke-dasharray="4 4"/>
+<text x="1268" y="628" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#9D9DD6" text-anchor="end">каждый вызов</text>
+<text x="1332" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ВАШИ СИСТЕМЫ</text>
+<rect x="1332" y="134" width="128" height="214" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="1346" y="162" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">ClickHouse</text>
+<text x="1346" y="187" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">DuckDB</text>
+<text x="1346" y="212" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">Airflow</text>
+<text x="1346" y="237" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">GitLab</text>
+<text x="1346" y="262" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">Outline</text>
+<text x="1346" y="287" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">Asana</text>
+<text x="1346" y="312" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="12" font-weight="400" fill="#F2F4F8" text-anchor="start">Slack</text>
+<text x="1332" y="372" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#8B94A7" text-anchor="start">Чтение идёт сразу.</text>
+<text x="1332" y="388" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#8B94A7" text-anchor="start">Запись выполняется</text>
+<text x="1332" y="404" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#8B94A7" text-anchor="start">после одобрения</text>
+<text x="1332" y="420" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#8B94A7" text-anchor="start">человека.</text>
+<line x1="1294" y1="221.0" x2="1327" y2="221.0" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<path d="M 871.0 130 V 40 H 99.0 V 74" fill="none" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<text x="430" y="31" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#D6FF3D" text-anchor="start">ответ возвращается: тред в чате · канал Slack · личные сообщения · PDF · страница отчёта</text>
+</svg>
+
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>09</span></div>
+</section>
+
+<!-- 09B MEMORY -->
+<section class="page wide">
+  <div class="top" style="margin-bottom:6mm"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">06 · Архитектура</span></div>
+  <div style="display:flex;align-items:baseline;gap:18px;margin-bottom:4mm">
+    <h2 style="margin:0;white-space:nowrap;max-width:none">Как устроена память</h2>
+    <p class="lede" style="font-size:12.5px;max-width:none">Запись становится рабочей после ревью. Агент получает ту часть памяти, которая нужна для задачи.</p>
+  </div>
+  <!-- DIAGRAM: generated by gen_memory_diagram.py -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 863" style="display:block;width:100%;height:auto;max-height:150mm" role="img" aria-label="Как устроена память 1even Platform">
+<defs>
+  <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(214,255,61,0.05)"/><stop offset="0.55" stop-color="rgba(157,157,214,0.03)"/><stop offset="1" stop-color="rgba(157,157,214,0.015)"/></linearGradient>
+  <marker id="arl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D6FF3D"/></marker>
+  <marker id="arm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8B94A7"/></marker>
+  <marker id="arv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9D9DD6"/></marker>
+</defs>
+<text x="20" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ИСТОЧНИКИ</text>
+<rect x="20" y="96" width="250" height="131" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="34" y="120" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Человек</text>
+<text x="34" y="140" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Записывает в интерфейсе, из чата</text>
+<text x="34" y="158" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">или из Claude. Перед записью</text>
+<text x="34" y="176" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">платформа ищет похожее среди уже</text>
+<text x="34" y="194" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">сохранённого.</text>
+<text x="34" y="214" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="9.5" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.1">АКТИВНА СРАЗУ</text>
+<rect x="20" y="237" width="250" height="113" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="34" y="261" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Разбор завершённой задачи</text>
+<text x="34" y="281" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Модель читает переписку и</text>
+<text x="34" y="299" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">выделяет до пяти записей, которые</text>
+<text x="34" y="317" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">пригодятся снова.</text>
+<text x="34" y="337" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="9.5" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.1">ТОЛЬКО КАНДИДАТ</text>
+<rect x="20" y="360" width="250" height="96" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="34" y="384" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Вики</text>
+<text x="34" y="404" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Импортируются страницы из списка</text>
+<text x="34" y="422" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">разрешённых. Остальные платформа</text>
+<text x="34" y="440" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">не читает.</text>
+<rect x="20" y="466" width="250" height="78" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="34" y="490" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Репозиторий</text>
+<text x="34" y="510" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Конвенции команды, скиллы и</text>
+<text x="34" y="528" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">описания метрик в виде кода.</text>
+<rect x="20" y="554" width="250" height="114" rx="12" fill="none" stroke="#3A4358" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="34" y="578" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Хранилище</text>
+<text x="34" y="598" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Таблицы и комментарии к ним</text>
+<text x="34" y="616" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">становятся каталогом данных. Это</text>
+<text x="34" y="634" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">карта того, что есть, отдельно от</text>
+<text x="34" y="652" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">памяти.</text>
+<text x="304" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">РЕВЬЮ</text>
+<rect x="304" y="96" width="226" height="446" rx="16" fill="rgba(214,255,61,0.025)" stroke="#D6FF3D" stroke-width="1.5" stroke-dasharray="7 6"/>
+<rect x="316" y="110" width="202" height="150" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="330" y="134" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Ежедневная проверка</text>
+<text x="330" y="154" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Дубли и шум убираются</text>
+<text x="330" y="172" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">автоматически. Остальные</text>
+<text x="330" y="190" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">записи автоматически</text>
+<text x="330" y="208" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">получают предварительную</text>
+<text x="330" y="226" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">оценку: принять,</text>
+<text x="330" y="244" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">отклонить, не уверен.</text>
+<rect x="316" y="270" width="202" height="114" rx="12" fill="rgba(214,255,61,0.04)" stroke="#D6FF3D" stroke-width="1"/>
+<text x="330" y="294" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Решение человека</text>
+<text x="330" y="314" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Запись утверждает</text>
+<text x="330" y="332" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">сотрудник с ролью</text>
+<text x="330" y="350" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">data_steward. Эта роль не</text>
+<text x="330" y="368" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">может запускать задачи.</text>
+<rect x="316" y="394" width="202" height="134" rx="12" fill="rgba(157,157,214,0.05)" stroke="#9D9DD6" stroke-width="1"/>
+<text x="330" y="418" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Можно ли вынести из</text>
+<text x="330" y="438" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">проекта</text>
+<text x="330" y="458" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">По умолчанию нельзя.</text>
+<text x="330" y="476" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Переносимыми бывают</text>
+<text x="330" y="494" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">процедуры, уроки,</text>
+<text x="330" y="512" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">конвенции и скиллы.</text>
+<text x="564" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ПАМЯТЬ ПРОЕКТА</text>
+<rect x="564" y="96" width="280" height="537" rx="16" fill="url(#inside)" stroke="#2A3140" stroke-width="1"/>
+<rect x="576" y="110" width="256" height="93" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="590" y="132" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ТИП ЗАПИСИ</text>
+<text x="590" y="152" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">fact · glossary · note ·</text>
+<text x="590" y="169" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">procedure · convention · lesson ·</text>
+<text x="590" y="186" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">skill · handoff</text>
+<rect x="576" y="213" width="256" height="76" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="590" y="235" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">КТО МОЖЕТ ЧИТАТЬ</text>
+<text x="590" y="255" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">один человек · проект · вся</text>
+<text x="590" y="272" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">компания</text>
+<rect x="576" y="299" width="256" height="112" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="590" y="321" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">СОСТОЯНИЕ</text>
+<rect x="590" y="333" width="71" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="625.5" y="350" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">candidate</text>
+<line x1="663" y1="346" x2="673" y2="346" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="675" y="333" width="52" height="26" rx="7" fill="#1A1F29" stroke="#D6FF3D" stroke-width="1"/>
+<text x="701.0" y="350" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">active</text>
+<line x1="729" y1="346" x2="739" y2="346" stroke="#8B94A7" stroke-width="1.1" marker-end="url(#arm)"/>
+<rect x="741" y="333" width="64" height="26" rx="7" fill="#1A1F29" stroke="#3A4358" stroke-width="1"/>
+<text x="773.0" y="350" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#F2F4F8" text-anchor="middle">archived</text>
+<text x="590" y="381" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">Агент получает только записи в</text>
+<text x="590" y="398" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8B94A7" text-anchor="start">состоянии active.</text>
+<rect x="576" y="421" width="256" height="112" rx="12" fill="rgba(214,255,61,0.04)" stroke="#D6FF3D" stroke-width="1"/>
+<text x="590" y="443" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">ПРИВЯЗКА</text>
+<text x="590" y="463" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Запись можно привязать к таблице,</text>
+<text x="590" y="481" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">метрике или значению. Она приходит</text>
+<text x="590" y="499" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">с каждым ответом, который их</text>
+<text x="590" y="517" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">затрагивает.</text>
+<rect x="576" y="543" width="256" height="76" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="590" y="565" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ПРОИСХОЖДЕНИЕ</text>
+<text x="590" y="585" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Источник, задача, владелец и хэш</text>
+<text x="590" y="603" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">текста.</text>
+<text x="878" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ВЫДАЧА ПОД ЗАДАЧУ</text>
+<rect x="878" y="96" width="290" height="479" rx="16" fill="none" stroke="#2A3140" stroke-width="1"/>
+<rect x="890" y="110" width="266" height="103" rx="12" fill="#151A22" stroke="#2A3140"/>
+<text x="904" y="132" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ЧТО ВХОДИТ В БЛОК</text>
+<text x="904" y="154" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1">01</text>
+<text x="932" y="154" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#F2F4F8" text-anchor="start">карта данных проекта</text>
+<text x="904" y="175" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1">02</text>
+<text x="932" y="175" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#F2F4F8" text-anchor="start">знание проекта</text>
+<text x="904" y="196" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1">03</text>
+<text x="932" y="196" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#F2F4F8" text-anchor="start">знание компании</text>
+<rect x="890" y="223" width="266" height="112" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="904" y="245" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">КАК ОТБИРАЕТСЯ</text>
+<text x="904" y="265" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Учитываются слова вопроса, агент и</text>
+<text x="904" y="283" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">инструмент, смысловая близость.</text>
+<text x="904" y="301" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Фильтр доступа применяется до</text>
+<text x="904" y="319" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">ранжирования.</text>
+<rect x="890" y="345" width="266" height="94" rx="12" fill="rgba(214,255,61,0.04)" stroke="#D6FF3D" stroke-width="1"/>
+<text x="904" y="367" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#D6FF3D" text-anchor="start" letter-spacing="1.4">ПЕРЕДАЁТСЯ ЦЕЛИКОМ</text>
+<text x="904" y="387" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Привязанные записи и обязательные</text>
+<text x="904" y="405" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">конвенции. Без них ответ был бы</text>
+<text x="904" y="423" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">неверным.</text>
+<rect x="890" y="449" width="266" height="112" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="904" y="471" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ОГРАНИЧЕНИЕ РАЗМЕРА</text>
+<text x="904" y="491" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">У блока жёсткий предел. Скиллы</text>
+<text x="904" y="509" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">входят указателями, текст</text>
+<text x="904" y="527" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">загружается по запросу. Переписка в</text>
+<text x="904" y="545" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">блок не попадает.</text>
+<text x="1202" y="84" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">КТО ПОЛУЧАЕТ</text>
+<rect x="1202" y="96" width="258" height="78" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="1216" y="120" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Агенты платформы</text>
+<text x="1216" y="140" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Блок приходит вместе с задачей, до</text>
+<text x="1216" y="158" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">начала ответа.</text>
+<rect x="1202" y="184" width="258" height="78" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="1216" y="208" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Claude по /mcp</text>
+<text x="1216" y="228" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Ищет в памяти, загружает скилл,</text>
+<text x="1216" y="246" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">сохраняет разговор как кандидата.</text>
+<rect x="1202" y="272" width="258" height="78" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="1216" y="296" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Инструменты данных</text>
+<text x="1216" y="316" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Возвращают строки вместе с</text>
+<text x="1216" y="334" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">записями, которые их поясняют.</text>
+<rect x="1202" y="360" width="258" height="78" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="1216" y="384" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Роутер проектов</text>
+<text x="1216" y="404" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">По картам данных решает, к какому</text>
+<text x="1216" y="422" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">проекту относится вопрос.</text>
+<line x1="274" y1="246" x2="299" y2="246" stroke="#8B94A7" stroke-width="1.4" marker-end="url(#arm)"/>
+<line x1="534" y1="246" x2="559" y2="246" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<line x1="848" y1="246" x2="873" y2="246" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<line x1="1172" y1="246" x2="1197" y2="246" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<path d="M 240 91 V 44 H 814 V 90" fill="none" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<text x="304" y="35" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#D6FF3D" text-anchor="start">запись человека попадает в память сразу, минуя очередь</text>
+<rect x="304" y="698" width="540" height="116" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="318" y="720" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ПАКЕТ ЗНАНИЙ</text>
+<text x="318" y="742" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Единственный путь наружу</text>
+<text x="318" y="762" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">Администратор выгружает только утверждённые переносимые записи уровня</text>
+<text x="318" y="780" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">компании. Каждую повторно проверяет фильтр на названия проектов. Если фильтр</text>
+<text x="318" y="798" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">не может собрать список названий, выгрузка не выполняется.</text>
+<rect x="878" y="698" width="582" height="117" rx="12" fill="#151A22" stroke="#2A3140" stroke-width="1"/>
+<text x="892" y="720" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10" font-weight="400" fill="#8B94A7" text-anchor="start" letter-spacing="1.4">ТЕЛЕМЕТРИЯ</text>
+<text x="892" y="742" font-family="'Space Grotesk','Inter',sans-serif" font-size="15" font-weight="700" fill="#F2F4F8" text-anchor="start">Что агенту показали</text>
+<text x="892" y="762" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#F2F4F8" text-anchor="start">memory_retrievals · memory_skill_loads</text>
+<text x="892" y="781" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">По каждой выдаче записано, что было предложено и что загружено. Качество отбора</text>
+<text x="892" y="799" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#8B94A7" text-anchor="start">проверяется на эталонном наборе вопросов.</text>
+<line x1="1023.0" y1="579" x2="1023.0" y2="693" stroke="#9D9DD6" stroke-width="1.4" marker-end="url(#arv)" stroke-dasharray="4 4"/>
+<text x="1033.0" y="686" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="10.5" font-weight="400" fill="#9D9DD6" text-anchor="start">каждая выдача</text>
+<path d="M 1331.0 819 V 841 H 145.0 V 674" fill="none" stroke="#D6FF3D" stroke-width="1.4" marker-end="url(#arl)"/>
+<text x="304" y="833" font-family="'JetBrains Mono',ui-monospace,monospace" font-size="11" font-weight="400" fill="#D6FF3D" text-anchor="start">завершённая задача даёт новых кандидатов</text>
+</svg>
+
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>10</span></div>
+</section>
+
+<!-- 10 COMPARISON -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">07 · Сравнение</span></div>
+  <p class="kicker">Альтернативы</p>
+  <h2 style="max-width:30ch">Сравнение с тем, как агентов используют сейчас</h2>
+  <p class="lede">Сравниваются типичные конфигурации без дополнительной доработки: агент в IDE на рабочем месте сотрудника, бот с одной сервисной учётной записью, облачный агент по подписке. Конкретные продукты и настройки могут давать другой результат.</p>
+
+  <table class="mt2">
+    <tr><th style="width:31%"></th><th>Агент в IDE у&nbsp;каждого</th><th>Бот на сервисной учётке</th><th>Облачный SaaS-агент</th><th class="us">1even Platform</th></tr>
+    <tr><td>Работает, когда человека нет на месте</td><td class="p">зависит от настройки</td><td class="p">да</td><td class="p">да</td><td class="y us">да</td></tr>
+    <tr><td>Читает данные с правами спросившего</td><td class="p">да</td><td class="p">зависит от настройки</td><td class="p">зависит от настройки</td><td class="y us">да</td></tr>
+    <tr><td>Данные и ключи остаются внутри компании</td><td class="p">частично</td><td class="p">да</td><td class="p">зависит от продукта</td><td class="y us">да</td></tr>
+    <tr><td>Запись требует одобрения человека</td><td class="p">зависит от настройки</td><td class="p">зависит от настройки</td><td class="p">зависит от настройки</td><td class="y us">да</td></tr>
+    <tr><td>Общие метрики и знание для всех команд</td><td class="p">нет</td><td class="p">частично</td><td class="p">частично</td><td class="y us">да</td></tr>
+    <tr><td>Журнал: кто и от чьего имени</td><td class="p">локально, у сотрудника</td><td class="p">зависит от настройки</td><td class="p">у вендора</td><td class="y us">да</td></tr>
+    <tr><td>Можно выбрать модель, в том числе локальную</td><td class="p">частично</td><td class="p">да</td><td class="p">зависит от продукта</td><td class="y us">да</td></tr>
+    <tr><td>Новый сценарий без разработки</td><td class="p">для одного сотрудника</td><td class="p">нет</td><td class="p">в рамках продукта</td><td class="y us">да</td></tr>
+  </table>
+
+  <div class="card mt2" style="padding:16px 18px">
+    <span class="label">Что платформа не заменяет</span>
+    <p style="font-size:12.5px;line-height:1.6">Claude Desktop и Claude Code остаются рабочим инструментом сотрудника. Платформа добавляет к ним доступ к данным с проверкой прав и общее знание команды.</p>
+    <p style="font-size:12.5px;line-height:1.6">Дашборды в BI остаются на месте. Платформа закрывает вопросы, под которые дашборда нет, и размещает отчёты, которые не стоит заводить в BI.</p>
+    <p style="font-size:12.5px;line-height:1.6">Решение о merge по-прежнему принимает инженер.</p>
+  </div>
+  <div class="grow"></div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>11</span></div>
+</section>
+
+<!-- 11 ROLLOUT + CTA -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">08 · Внедрение</span></div>
+  <p class="kicker">С чего начать</p>
+  <h2 style="max-width:30ch">Начать можно с пилота на одной команде</h2>
+  <p class="lede">В платформе есть учёт результата: задача привязывается к цели, а итог принимает человек. Набор эталонных вопросов с известными ответами можно гонять по расписанию, чтобы видеть, держится ли качество ответов. По завершении пилота у вас будет отчёт о том, сколько задач выполнено и принято.</p>
+
+  <div class="grid g2 mt2" style="align-items:start">
+    <div class="card">
+      <span class="label">Этапы</span>
+      <ol class="steps" style="margin-top:6px">
+        <li><b style="color:var(--text)">Установка.</b> Docker Compose на вашем Linux-хосте, подключение модели, первый администратор.</li>
+        <li><b style="color:var(--text)">Подключение систем.</b> SSO, хранилище, оркестратор, git, вики, Slack. Ключи кладутся в Vault.</li>
+        <li><b style="color:var(--text)">Первый проект.</b> Карта данных, пять-десять метрик, каналы, уровни доступа.</li>
+        <li><b style="color:var(--text)">Три сценария.</b> Ответы на вопросы по данным, утренний дайджест, разбор алертов.</li>
+        <li><b style="color:var(--text)">Итоги.</b> Отчёт по результатам и решение, какие команды подключать дальше.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="card">
+        <span class="label">Что нужно от вас</span>
+        <ul class="dot">
+          <li>Linux-сервер в вашей сети и доступ к модели</li>
+          <li>Команда, которая будет пользоваться агентом, и владелец проекта</li>
+          <li>Сервисные учётные записи к системам с доступом на чтение</li>
+          <li>Сотрудник с правом записи, который будет одобрять предложения</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <span class="label">С чем платформа работает сейчас</span>
+        <p>ClickHouse и DuckDB, Airflow, GitLab и GitHub, Outline, Asana, Slack, почта через Gmail, Entra ID и Keycloak.</p>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <span class="label">Ограничения текущей версии</span>
+        <ul class="dot">
+          <li>Из мессенджеров поддерживается только Slack. Результат можно получить и по почте, а отчёты доступны в веб-интерфейсе с экспортом в PDF и CSV</li>
+          <li>Claude Desktop и Claude Code подключаются по личному токену со страницы Access. Встроенный коннектор claude.ai, которому нужен вход через OAuth, пока не поддерживается</li>
+          <li>Установку пока проводит команда 1even.lab</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grow"></div>
+  <div class="card a" style="padding:18px 20px">
+    <p class="kicker" style="margin-bottom:6px">Следующий шаг</p>
+    <h3 style="font-size:21px;margin-bottom:8px">Обсудим пилот для вашей команды</h3>
+    <p style="font-size:13px">Выберите одну команду и три задачи, которые она решает регулярно. На встрече разберём, как их закрывает агент и что нужно подключить для пилота.</p>
+    <p style="font-size:12.5px;margin-top:10px;color:var(--muted)">Код и инструкция по установке: <a class="repo" style="border:0;padding:0" href="https://github.com/1even-lab/">github.com/1even-lab/</a></p>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>12</span></div>
+</section>
+
+</body>
+</html>
