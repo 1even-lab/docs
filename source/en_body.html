@@ -1,0 +1,321 @@
+<!-- 01 COVER -->
+<section class="page cover">
+  <svg class="motif" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="200" cy="200" r="60" stroke="#2A3140"/><circle cx="200" cy="200" r="110" stroke="#2A3140"/>
+    <circle cx="200" cy="200" r="160" stroke="#2A3140"/><circle cx="200" cy="200" r="198" stroke="#2A3140" stroke-dasharray="3 6"/>
+    <circle cx="200" cy="200" r="7" fill="#D6FF3D"/>
+    <circle cx="260" cy="200" r="4" fill="#9D9DD6"/><circle cx="122" cy="122" r="4" fill="#9D9DD6"/><circle cx="200" cy="360" r="4" fill="#9D9DD6"/>
+    <circle cx="339" cy="120" r="4" fill="#9D9DD6"/><circle cx="90" cy="200" r="4" fill="#D6FF3D"/><circle cx="278" cy="278" r="4" fill="#D6FF3D"/>
+  </svg>
+  <div class="top"><svg viewBox="0 0 100 28" width="71" height="20"><use href="#mark"/></svg><span class="brand wm" style="font-size:18px">1even<i>.lab</i></span><span class="label">Data &amp; AI lab · product overview · 2026</span></div>
+  <div>
+    <p class="kicker">1even Platform · a self-hosted platform for AI agents</p>
+    <h1 style="max-width:15ch">An AI agent<br>for every team</h1>
+    <p class="lede" style="margin-top:18px;font-size:15.5px;max-width:58ch;color:var(--text)">It is deployed in your infrastructure and connects to your DWH, Airflow, git, Slack and other systems. The agent answers questions about data, diagnoses pipeline failures and prepares changes. It acts within the user's permissions; changes to code, data and settings are applied after approval.</p>
+    <div class="grid g3 mt2" style="max-width:165mm">
+      <div class="card"><span class="n">WHERE IT RUNS</span><p>On your server, in Docker Compose. You choose the model. MIT licence.</p></div>
+      <div class="card"><span class="n">WHOSE PERMISSIONS</span><p>The permissions of the person asking. If someone has no access to a table, the agent will not read it.</p></div>
+      <div class="card"><span class="n">HOW IT WRITES</span><p>It changes nothing on its own. It prepares a change and waits for a person with write access to approve it.</p></div>
+    </div>
+    <div style="display:flex;gap:22px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);max-width:165mm">
+      <span class="brand wm" style="font-size:20px">1even<i>.lab</i></span>
+      <a class="repo" href="https://github.com/1even-lab">github.com/1even-lab</a>
+    </div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>2026</span></div>
+</section>
+
+<!-- 02 PROBLEM -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">01 · Problem</span></div>
+  <p class="kicker">Why it matters</p>
+  <h2 style="max-width:30ch">Teams already use AI agents, and each team has its own</h2>
+  <p class="lede">The analyst has an agent in the IDE, the on-call engineers set up a Slack bot, the product manager uploads exports into a chat. All of this is useful. The problems start when such an agent becomes part of a working process.</p>
+
+  <div class="grid g2 mt2">
+    <div class="card"><h3>Recurring work depends on one laptop</h3><p>A morning digest or a weekly report runs from one employee's client, on their tokens. While they are on holiday the report does not arrive, and nobody knows how to restart it.</p></div>
+    <div class="card"><h3>The bot shows data to people who should not see it</h3><p>The bot queries the warehouse under a shared service account, so it answers anyone who asks and the whole channel sees the reply. The warehouse logs show the same login every time, so there is no way to tell who requested the data.</p></div>
+    <div class="card"><h3>The agent does not know the rules the team knows</h3><p>A mandatory filter, a correction to a metric, tables that must not be joined directly. All of this lives in people's heads and in old threads. The agent does not know it and returns a number that looks right.</p></div>
+    <div class="card"><h3>Nobody reviews the agent's changes</h3><p>If the agent has write access, it changes code, data or configuration without review. Later it is hard to tell what changed and at whose request.</p></div>
+  </div>
+
+  <div class="grow"></div>
+  <p class="rule">Employees already use agents; the company's job is to make that work manageable. 1even Platform provides a shared permission model and a shared audit log for it.</p>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>02</span></div>
+</section>
+
+<!-- 03 SOLUTION -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">02 · Solution</span></div>
+  <p class="kicker">What 1even Platform is</p>
+  <h2 style="max-width:30ch">The agent runs on the company's server and follows its access rules</h2>
+  <p class="lede">The platform connects to the systems you already have: warehouse, orchestrator, git, wiki, tracker, messenger. Interactive requests run with the user's permissions; scheduled tasks run under the project role. Everything the agent does is logged.</p>
+
+  <p class="label mt2" style="margin-bottom:8px">How people work with it</p>
+  <div class="grid g2">
+    <div class="card"><h3>Slack</h3><p>Ask in a channel or in a direct message. Each channel has a set purpose: answering questions, delivering reports or watching alerts.</p></div>
+    <div class="card"><h3>Web UI</h3><p>Chat, proposals waiting for approval, reports, schedules, access management.</p></div>
+    <div class="card"><h3>Claude Desktop, Claude Code, Codex, Cursor</h3><p>They connect to the platform as a tool server. The model reasons on the user's side; permissions and keys stay on the platform.</p></div>
+    <div class="card"><h3>Schedules and alerts</h3><p>A task starts without a person. The result arrives in a channel or a direct message.</p></div>
+  </div>
+
+  <p class="label mt2" style="margin-bottom:8px">Four rules built into the architecture</p>
+  <div class="grid g2">
+    <div class="card a"><h3>All external calls go through one gate</h3><p>Permissions are checked before every call. The key is injected on the server and the call is logged.</p></div>
+    <div class="card a"><h3>Changes are applied after approval</h3><p>The agent writes a proposal. A person with write access to the project approves it, and the executor applies exactly that version. Code changes go out as a Draft MR.</p></div>
+    <div class="card a"><h3>Each project has its own perimeter</h3><p>Data sources, metrics, channels, warehouse roles and keys are set per project. If a request has no project, the platform refuses it.</p></div>
+    <div class="card a"><h3>Knowledge goes through review</h3><p>A record proposed by the model becomes usable after a person approves it. For each task the agent receives a small selection of that knowledge.</p></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>03</span></div>
+</section>
+
+<!-- 04 TEAMS -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">03 · Teams</span></div>
+  <p class="kicker">Teams</p>
+  <h2>What the agent does for different teams</h2>
+  <p class="lede">The platform and the permission model are shared. Projects differ: each team has its own sources, metrics and channels.</p>
+
+  <table class="mt2">
+    <tr><th style="width:17%">Team</th><th style="width:25%">How they work today</th><th style="width:26%">Where it breaks down</th><th class="us">What the platform adds</th></tr>
+    <tr><td>Analysts</td><td>Claude Code or Cursor connected to the DWH, with their own skills.</td><td>Everyone has their own formulas and skills, access runs on personal keys, results stay on the laptop.</td><td class="us" style="color:var(--text)">A shared metric catalogue and skills from git, queries under a personal account, reports published on the platform.</td></tr>
+    <tr><td>Product and business</td><td>They ask a Slack bot or upload an export into a chat with a model.</td><td>The bot runs under a service account; the export goes stale.</td><td class="us" style="color:var(--text)">An answer from the DWH under their own permissions, with the query and the period. Metric subscriptions.</td></tr>
+    <tr><td>Data engineers and on-call</td><td>They go through the log with an agent in the IDE once they sit down to the incident.</td><td>The investigation starts in the morning; context is gathered by hand.</td><td class="us" style="color:var(--text)">The investigation starts from the alert; the fix arrives as a Draft MR for approval.</td></tr>
+    <tr><td>Development</td><td>AI review in the IDE or in CI.</td><td>The reviewer does not know the data conventions or the team's past mistakes.</td><td class="us" style="color:var(--text)">Review against the repository conventions and project memory: comments in the MR itself, an approval when nothing is broken.</td></tr>
+    <tr><td>Finance and restricted areas</td><td>Agents are not connected: the data is too sensitive.</td><td>The team is left without a tool.</td><td class="us" style="color:var(--text)">A separate project with its own roles; rows go to direct messages only.</td></tr>
+    <tr><td>Head of data</td><td>Hears about agents in conversation.</td><td>No view of who uses what, or whether it helps.</td><td class="us" style="color:var(--text)">An audit log of calls and an outcome review for each task.</td></tr>
+    <tr><td>Security and IT</td><td>They allow agents case by case or ban them.</td><td>Keys sit on laptops; the agent's actions are invisible.</td><td class="us" style="color:var(--text)">Keys in Vault, sign-in through SSO, every action logged.</td></tr>
+  </table>
+
+  <div class="card mt2">
+    <span class="label">How a new team is connected</span>
+    <ol class="steps" style="margin-top:8px">
+      <li>An administrator creates a project and lists its data sources.</li>
+      <li>The project owner describes the metrics and adds Slack channels.</li>
+      <li>Members get an access level: read or write.</li>
+      <li style="padding-bottom:0">The team asks its first questions and writes missing rules into project memory.</li>
+    </ol>
+  </div>
+  <p class="mute mt" style="font-size:12px;max-width:80ch">A team can describe a new scenario itself, from chat or from Claude. Before it goes live it is checked with a dry run and approved by an administrator.</p>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>04</span></div>
+</section>
+
+<!-- 05 USE CASES 1-2 -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">04 · Scenarios</span></div>
+  <p class="kicker">Scenarios</p>
+  <h2 style="margin-bottom:14px">Data questions and incidents</h2>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Answers to data questions</p>
+    <h3 style="max-width:44ch">An employee asks in Slack and gets a number with the query behind it</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Today</p><p>The question goes to an analyst and waits in the queue. The answer comes the next day, usually as a single number. Ask another analyst the same question and the number may differ.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The agent answers in the same thread. The number comes with the SQL query, assumptions, period and filters, so the answer can be checked. The metric formula is defined once in the catalogue, so every calculation uses the same definition.</p></div>
+    </div>
+    <p class="how"><span class="label">How it works</span>The agent picks a metric from the catalogue and the slice it needs; the metric layer builds the query and adds the mandatory filters and corrections itself. If the catalogue has no such metric, the agent writes SQL with read-only access. The query runs under the asker's role. Rows from the warehouse reach a shared channel only if the channel is marked for them.</p>
+    <div class="chips"><span class="chip a">product</span><span class="chip a">business</span><span class="chip a">analysts</span><span class="chip">query_metric</span></div>
+  </div>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Incident investigation</p>
+    <h3 style="max-width:44ch">When a pipeline fails, the investigation appears in the alert thread</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Today</p><p>The alert arrives at night and sits until morning. In the morning the on-call engineer opens the log, looks for the last commit and checks the load on the warehouse. That is how the working day starts.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>By the time the engineer opens the thread, it already holds an incident card: what failed, the likely cause, the evidence and the proposed fix. The engineer checks the investigation and approves the fix.</p></div>
+    </div>
+    <p class="how"><span class="label">How it works</span>An alert from a trusted bot starts the agent with a diagnostic set of tools. All of them are read-only: orchestrator runs and logs, repository history, warehouse diagnostics. The agent files the fix as a proposal. After approval it becomes a Draft MR or a tracker task. The agent deploys nothing to production.</p>
+    <div class="chips"><span class="chip a">data engineers</span><span class="chip a">on-call</span><span class="chip">Airflow</span><span class="chip">GitLab</span></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>05</span></div>
+</section>
+
+<!-- 06 USE CASES 3-4 -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">04 · Scenarios</span></div>
+  <p class="kicker">Scenarios</p>
+  <h2 style="margin-bottom:14px">Reports and changes</h2>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Reports and schedules</p>
+    <h3 style="max-width:44ch">Reports and digests run on the server and are published on the platform</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Today</p><p>One employee runs the digest from their own client. An HTML dashboard built by an agent is passed around as a file. Such a report has no address, no access control and no version history, and building a separate BI dashboard for it is not worth it.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. Reports export to PDF and CSV.</p></div>
+    </div>
+    <p class="how"><span class="label">How it works</span>The simplest option is an answer delivered to a channel on a schedule. A permanent report gets a folder in the project repository with its queries and page, reviewed through an MR. The report's queries run with the permissions of whoever opens it. If a scheduled run produced no answer, recipients get nothing and the owner gets a message with the reason.</p>
+    <div class="chips"><span class="chip a">analysts</span><span class="chip a">business</span><span class="chip">metric_digest</span><span class="chip">report_build</span></div>
+  </div>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Changes to code and data</p>
+    <h3 style="max-width:44ch">The agent prepares a change; the executor applies it after approval</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Today</p><p>If the agent may not write, a person does all the work after the diagnosis. If it may, changes appear without review.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The agent takes the task as far as a proposal with a diff and a rationale. A person with write access to the project answers yes or no in the thread. The version they saw is the one applied. Who approved it and when is stored in a separate table.</p></div>
+    </div>
+    <p class="how"><span class="label">How it works</span>The agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as a Draft MR. The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.</p>
+    <div class="chips"><span class="chip a">development</span><span class="chip a">data engineers</span><span class="chip">Draft MR</span><span class="chip">approvals</span><span class="chip">mr_review</span></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>06</span></div>
+</section>
+
+<!-- 07 USE CASES 5-6 -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">04 · Scenarios</span></div>
+  <p class="kicker">Scenarios</p>
+  <h2 style="margin-bottom:14px">Team memory and configuration</h2>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Team memory</p>
+    <h3 style="max-width:44ch">Rules for working with data are stored in the project and reach the agent together with the data</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Today</p><p>Two or three people know how a metric is calculated and what caveats a table has. Part of it is written down in old threads. The agent does not see these rules and repeats mistakes the team has already worked through.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The project has a memory: facts, a glossary, conventions, reviewed mistakes. A record can be bound to a table, a metric or a value. It then reaches the agent every time an answer touches that object.</p></div>
+    </div>
+    <p class="how"><span class="label">How it works</span>People add records, some are imported from the wiki and the repository, and some the agent proposes itself after finished tasks. Whatever the model proposes goes into a review queue. Duplicates and noise are filtered out automatically; a person approves the rest. A small block of knowledge is assembled for each task. Mandatory conventions and bound records are passed in full. The log shows exactly what the agent received.</p>
+    <div class="chips"><span class="chip a">all teams</span><span class="chip">memory</span><span class="chip">skills from git</span></div>
+  </div>
+
+  <div class="uc">
+    <p class="label" style="margin-bottom:6px">Configuration without a developer</p>
+    <h3 style="max-width:44ch">A new report, schedule or channel is added through settings</h3>
+    <div class="ba">
+      <div><p class="label" style="margin-bottom:5px">Today</p><p>To add a report or connect a channel, the team files a task for developers and waits for a release.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>An employee describes what is needed in chat or in Claude. The platform does a dry run and shows the result. An administrator approves the proposal in the Inbox, and it starts working.</p></div>
+    </div>
+    <p class="how"><span class="label">How it works</span>Projects, connections, agent prompts, metrics and schedules are stored as configuration. Changes from users follow the same path as the agent's writes: a proposal first, then approval. Industry logic lives in plugins. There is a pack for iGaming today: game catalogue ingestion, dictionary normalisation, industry corrections to metrics.</p>
+    <div class="chips"><span class="chip a">head of data</span><span class="chip a">analysts</span><span class="chip">propose_binding</span><span class="chip">dry_run_task</span></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>07</span></div>
+</section>
+
+<!-- 08 TRUST -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">05 · Access and security</span></div>
+  <p class="kicker">For the security team</p>
+  <h2 style="max-width:30ch">The agent gets the permissions of the person who asked</h2>
+  <p class="lede">A tool call goes through when three checks allow it at once. If the person, their role or their project level is not defined, the call is refused.</p>
+
+  <div class="grid g3 mt2">
+    <div class="card a"><span class="n">CHECK 1</span><h3>The agent's tool set</h3><p>It is set by where the request came from. The text of the request does not affect it, so asking the agent to pick up another tool will not work.</p></div>
+    <div class="card a"><span class="n">CHECK 2</span><h3>The person's role</h3><p>The organisation role defines the classes of operations. If an unknown role is configured, the person gets minimal permissions.</p></div>
+    <div class="card a"><span class="n">CHECK 3</span><h3>The project level</h3><p>Three values: no access, read, write. A project where nobody has a level is closed to everyone except the administrator.</p></div>
+  </div>
+
+  <div class="grid g2 mt">
+    <div class="card"><h3>Warehouse queries</h3><p>When someone connects from Claude, the query runs under their personal account. Their grants and row policies apply, and the warehouse logs show their login. If the person has no warehouse role, the query is refused, for an administrator too.</p></div>
+    <div class="card"><h3>Data in shared channels</h3><p>In direct messages, data is available within the user's permissions and the limits of the source. The agent sends warehouse rows to a channel if the channel is marked for such data, belongs to the same project and Slack confirms it is internal.</p></div>
+    <div class="card"><h3>Keys</h3><p>The agent only sees key names. The key value is not passed to the model; the server injects it when the call is allowed. It does not appear in answers, logs or traces.</p></div>
+    <div class="card"><h3>Accounts and roles</h3><p>Sign-in goes through corporate SSO. Accounts, roles and project levels can be synchronised with directory groups. If the directory is unavailable, the platform changes nothing. If a person is removed from a group, access is revoked.</p></div>
+    <div class="card"><h3>Audit log</h3><p>Each call records who started it, which agent ran it and what changed. Approvals are stored in a separate table.</p></div>
+    <div class="card"><h3>Model</h3><p>The model is connected through LiteLLM, and a local one can be used. With a cloud model the task context is sent to its provider, which is worth keeping in mind when choosing.</p></div>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>08</span></div>
+</section>
+
+<!-- 09 ARCHITECTURE -->
+<section class="page wide">
+  <div class="top" style="margin-bottom:6mm"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">06 · Architecture</span></div>
+  <div style="display:flex;align-items:baseline;gap:18px;margin-bottom:4mm">
+    <h2 style="margin:0;white-space:nowrap;max-width:none">How a request travels</h2>
+    <p class="lede" style="font-size:12.5px;max-width:none">A request from any source goes through the same stages: sign-in, permission check, execution, calls to external systems through the gate.</p>
+  </div>
+{{SVG_REQUEST}}
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>09</span></div>
+</section>
+
+<!-- 09B MEMORY -->
+<section class="page wide">
+  <div class="top" style="margin-bottom:6mm"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">06 · Architecture</span></div>
+  <div style="display:flex;align-items:baseline;gap:18px;margin-bottom:4mm">
+    <h2 style="margin:0;white-space:nowrap;max-width:none">How memory works</h2>
+    <p class="lede" style="font-size:12.5px;max-width:none">A record becomes usable after review. The agent receives the part of memory the task needs.</p>
+  </div>
+{{SVG_MEMORY}}
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>10</span></div>
+</section>
+
+<!-- 10 COMPARISON -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">07 · Comparison</span></div>
+  <p class="kicker">Alternatives</p>
+  <h2 style="max-width:30ch">Compared with how agents are used today</h2>
+  <p class="lede">Typical configurations without extra engineering are compared: an agent in the IDE on an employee's machine, a bot with one service account, a cloud agent by subscription. Specific products and settings may give a different result.</p>
+
+  <table class="mt2">
+    <tr><th style="width:31%"></th><th>Agent in everyone's IDE</th><th>Bot on a service account</th><th>Cloud SaaS agent</th><th class="us">1even Platform</th></tr>
+    <tr><td>Works when the person is away</td><td class="p">depends on setup</td><td class="p">yes</td><td class="p">yes</td><td class="y us">yes</td></tr>
+    <tr><td>Reads data with the asker's permissions</td><td class="p">yes</td><td class="p">depends on setup</td><td class="p">depends on setup</td><td class="y us">yes</td></tr>
+    <tr><td>Data and keys stay inside the company</td><td class="p">partly</td><td class="p">yes</td><td class="p">depends on product</td><td class="y us">yes</td></tr>
+    <tr><td>Writes require a person's approval</td><td class="p">depends on setup</td><td class="p">depends on setup</td><td class="p">depends on setup</td><td class="y us">yes</td></tr>
+    <tr><td>Shared metrics and knowledge for all teams</td><td class="p">no</td><td class="p">partly</td><td class="p">partly</td><td class="y us">yes</td></tr>
+    <tr><td>Audit log: who, and on whose behalf</td><td class="p">local, on the laptop</td><td class="p">depends on setup</td><td class="p">at the vendor</td><td class="y us">yes</td></tr>
+    <tr><td>Choice of model, including a local one</td><td class="p">partly</td><td class="p">yes</td><td class="p">depends on product</td><td class="y us">yes</td></tr>
+    <tr><td>A new scenario without development</td><td class="p">for one employee</td><td class="p">no</td><td class="p">within the product</td><td class="y us">yes</td></tr>
+  </table>
+
+  <div class="card mt2" style="padding:16px 18px">
+    <span class="label">What the platform does not replace</span>
+    <p style="font-size:12.5px;line-height:1.6">Claude Desktop and Claude Code remain the employee's working tool. The platform adds permission-checked access to data and the team's shared knowledge.</p>
+    <p style="font-size:12.5px;line-height:1.6">BI dashboards stay where they are. The platform covers questions that have no dashboard and hosts reports that are not worth building in BI.</p>
+    <p style="font-size:12.5px;line-height:1.6">The decision to merge still belongs to the engineer.</p>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>11</span></div>
+</section>
+
+<!-- 11 ROLLOUT + CTA -->
+<section class="page">
+  <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">08 · Rollout</span></div>
+  <p class="kicker">Where to start</p>
+  <h2 style="max-width:30ch">You can start with a pilot on one team</h2>
+  <p class="lede">The platform tracks outcomes: a task is tied to a goal and a person accepts the result. When the pilot ends you will have a report on how many tasks were completed and accepted.</p>
+
+  <div class="grid g2 mt2" style="align-items:start">
+    <div class="card">
+      <span class="label">Stages</span>
+      <ol class="steps" style="margin-top:6px">
+        <li><b style="color:var(--text)">Installation.</b> Docker Compose on your Linux host, a model connection, the first administrator.</li>
+        <li><b style="color:var(--text)">Connecting systems.</b> SSO, warehouse, orchestrator, git, wiki, Slack. Keys go into Vault.</li>
+        <li><b style="color:var(--text)">First project.</b> A data map, five to ten metrics, channels, access levels.</li>
+        <li><b style="color:var(--text)">Three scenarios.</b> Answers to data questions, a morning digest, alert investigation.</li>
+        <li><b style="color:var(--text)">Results.</b> A report on the outcomes and a decision on which teams to connect next.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="card">
+        <span class="label">What we need from you</span>
+        <ul class="dot">
+          <li>A Linux server in your network and access to a model</li>
+          <li>A team that will use the agent, and a project owner</li>
+          <li>Service accounts for your systems with read access</li>
+          <li>An employee with write access who will approve proposals</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <span class="label">What the platform works with today</span>
+        <p>ClickHouse and DuckDB, Airflow, GitLab, Outline, Asana, Slack, Entra ID and Keycloak.</p>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <span class="label">Limits of the current version</span>
+        <ul class="dot">
+          <li>Slack is the only supported messenger. Reports are also available in the web UI, with export to PDF and CSV</li>
+          <li>The OAuth gateway for Claude Desktop is in development</li>
+          <li>For now the 1even.lab team carries out the installation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grow"></div>
+  <div class="card a" style="padding:18px 20px">
+    <p class="kicker" style="margin-bottom:6px">Next step</p>
+    <h3 style="font-size:21px;margin-bottom:8px">Let's discuss a pilot for your team</h3>
+    <p style="font-size:13px">Pick one team and three tasks it handles regularly. At the meeting we will go through how the agent handles them and what needs to be connected for a pilot.</p>
+    <p style="font-size:12.5px;margin-top:10px;color:var(--muted)">Code and installation guide: <a class="repo" style="border:0;padding:0" href="https://github.com/1even-lab/">github.com/1even-lab/</a></p>
+  </div>
+  <div class="foot"><span class="wm">1even<i>.lab</i></span><span>12</span></div>
+</section>
+
+</body>
+</html>
