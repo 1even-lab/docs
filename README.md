@@ -13,7 +13,7 @@ two languages, English and Russian.
 
 | Reader | Open | Format |
 |---|---|---|
-| A person | [Platform overview, EN](for-people/1even-platform-overview.en.pdf) · [RU](for-people/1even-platform-overview.pdf) | PDF, 12 pages |
+| A person | [Platform overview, EN](for-people/1even-platform-overview.en.pdf) · [RU](for-people/1even-platform-overview.pdf) | PDF, 12 pages, 0.21.6 edition |
 | An AI agent | [`AGENTS.md`](AGENTS.md), then [`overview.en.md`](for-agents/overview.en.md) or [`overview.md`](for-agents/overview.md) (RU) | Markdown |
 
 If you hand this repository to an agent (Claude Code, Codex, Cursor), point it at

@@ -127,7 +127,7 @@ With the platform
 
 The agent answers in the same thread. The number comes with the SQL query, assumptions, period and filters, so the answer can be checked. The metric formula is defined once in the catalogue, so every calculation uses the same definition.
 
-How it worksThe agent picks a metric from the catalogue and the slice it needs; the metric layer builds the query and adds the mandatory filters and corrections itself. If the catalogue has no such metric, the agent writes SQL with read-only access. The query runs under the asker's role. Rows from the warehouse reach a shared channel only if the channel is marked for them. If the data team runs its own quality checks, a line under the answer says when the data it used was flagged, since when, and whether the problem is fixed. The answer itself is never held back.
+How it worksThe agent picks a metric from the catalogue and the slice it needs; the metric layer builds the query and adds the mandatory filters and corrections itself. If the catalogue has no such metric, the agent writes SQL with read-only access. The query runs under the asker's role. Rows from the warehouse reach a shared channel only if the channel is marked for them. If the data team runs its own quality checks, a line under the answer says that the data it used was flagged, since when, and whether the problem is fixed. The answer itself is never held back.
 
 `product` `business` `analysts` `query_metric`
 
