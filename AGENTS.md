@@ -36,7 +36,10 @@ real tool names and are the same in both languages.
 
 ## How to use these documents
 
-- **State the version when you quote.** The documents describe platform 0.21.6.
+- **State the version when you quote.** The Markdown describes platform 0.31.0; a
+  sentence that starts with "From the next release" describes a feature that is merged
+  but not yet released. The PDFs lag behind and describe 0.21.6: when they disagree,
+  the Markdown is right.
 - **The overview is written for a buyer.** It says what the platform does in plain terms
   and does not list every configuration field. Do not infer exact field names or API
   shapes from it.
@@ -44,9 +47,9 @@ real tool names and are the same in both languages.
   the current version".
 - **Markers in the text.** `**[TEXT]**` is a small caption above a block in the PDF;
   values in backticks at the end of a scenario are its tags.
-- **Changes belong in the source.** The Markdown is generated from the same layout as
-  the PDF. If you are asked to edit the overview, say that the PDF and the Markdown, in
-  both languages, must be rebuilt together.
+- **Edit both languages together.** If you are asked to change the overview, change
+  `overview.en.md` and `overview.md` in the same commit, and say that the PDFs have to
+  be rebuilt from their layout.
 
 ## Licence
 
