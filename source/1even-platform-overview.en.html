@@ -169,15 +169,15 @@
   <p class="label mt2" style="margin-bottom:8px">How people work with it</p>
   <div class="grid g2">
     <div class="card"><h3>Slack</h3><p>Ask in a channel or in a direct message. Each channel has a set purpose: answering questions, delivering reports or watching alerts.</p></div>
-    <div class="card"><h3>Web UI</h3><p>Chat, proposals waiting for approval, reports, schedules, access management.</p></div>
-    <div class="card"><h3>Claude Desktop, Claude Code, Codex, Cursor</h3><p>They connect to the platform as a tool server. The model reasons on the user's side; permissions and keys stay on the platform.</p></div>
-    <div class="card"><h3>Schedules and alerts</h3><p>A task starts without a person. The result arrives in a channel or a direct message.</p></div>
+    <div class="card"><h3>Web UI</h3><p>Chat, proposals waiting for approval, reports, team knowledge, schedules, access management. In the chat you can also hand a recurring task over to the platform: it looks at what is connected and proposes a plan.</p></div>
+    <div class="card"><h3>Claude Desktop, Claude Code, Codex, Cursor</h3><p>They connect to the platform as a tool server. The model reasons on the user's side; permissions and keys stay on the platform. The Access page gives a ready-made script that connects Claude Desktop or Claude Code.</p></div>
+    <div class="card"><h3>Schedules and alerts</h3><p>A task starts without a person. The result arrives in a channel, a direct message or by email. A schedule belongs to the person who created it: other members of the project do not see it unless the project allows that.</p></div>
   </div>
 
   <p class="label mt2" style="margin-bottom:8px">Four rules built into the architecture</p>
   <div class="grid g2">
     <div class="card a"><h3>All external calls go through one gate</h3><p>Permissions are checked before every call. The key is injected on the server and the call is logged.</p></div>
-    <div class="card a"><h3>Changes are applied after approval</h3><p>The agent writes a proposal. A person with write access to the project approves it, and the executor applies exactly that version. Code changes go out as a Draft MR.</p></div>
+    <div class="card a"><h3>Changes are applied after approval</h3><p>The agent writes a proposal. A person with write access to the project approves it, and the executor applies exactly that version. Code changes go out as an MR for review.</p></div>
     <div class="card a"><h3>Each project has its own perimeter</h3><p>Data sources, metrics, channels, warehouse roles and keys are set per project. If a request has no project, the platform refuses it.</p></div>
     <div class="card a"><h3>Knowledge goes through review</h3><p>A record proposed by the model becomes usable after a person approves it. For each task the agent receives a small selection of that knowledge.</p></div>
   </div>
@@ -195,8 +195,8 @@
     <tr><th style="width:17%">Team</th><th style="width:25%">How they work today</th><th style="width:26%">Where it breaks down</th><th class="us">What the platform adds</th></tr>
     <tr><td>Analysts</td><td>Claude Code or Cursor connected to the DWH, with their own skills.</td><td>Everyone has their own formulas and skills, access runs on personal keys, results stay on the laptop.</td><td class="us" style="color:var(--text)">A shared metric catalogue and skills from git, queries under a personal account, reports published on the platform.</td></tr>
     <tr><td>Product and business</td><td>They ask a Slack bot or upload an export into a chat with a model.</td><td>The bot runs under a service account; the export goes stale.</td><td class="us" style="color:var(--text)">An answer from the DWH under their own permissions, with the query and the period. Metric subscriptions.</td></tr>
-    <tr><td>Data engineers and on-call</td><td>They go through the log with an agent in the IDE once they sit down to the incident.</td><td>The investigation starts in the morning; context is gathered by hand.</td><td class="us" style="color:var(--text)">The investigation starts from the alert; the fix arrives as a Draft MR for approval.</td></tr>
-    <tr><td>Development</td><td>AI review in the IDE or in CI.</td><td>The reviewer does not know the data conventions or the team's past mistakes.</td><td class="us" style="color:var(--text)">Review against the repository conventions and project memory: comments in the MR itself, an approval when nothing is broken.</td></tr>
+    <tr><td>Data engineers and on-call</td><td>They go through the log with an agent in the IDE once they sit down to the incident.</td><td>The investigation starts in the morning; context is gathered by hand.</td><td class="us" style="color:var(--text)">The investigation starts from the alert; the fix arrives as an MR after approval.</td></tr>
+    <tr><td>Development</td><td>AI review in the IDE or in CI.</td><td>The reviewer does not know the data conventions or the team's past mistakes.</td><td class="us" style="color:var(--text)">Review against the repository conventions and project memory: in GitLab it can start by itself when an MR is opened, comments go into the MR itself, an approval when nothing is broken.</td></tr>
     <tr><td>Finance and restricted areas</td><td>Agents are not connected: the data is too sensitive.</td><td>The team is left without a tool.</td><td class="us" style="color:var(--text)">A separate project with its own roles; rows go to direct messages only.</td></tr>
     <tr><td>Head of data</td><td>Hears about agents in conversation.</td><td>No view of who uses what, or whether it helps.</td><td class="us" style="color:var(--text)">An audit log of calls and an outcome review for each task.</td></tr>
     <tr><td>Security and IT</td><td>They allow agents case by case or ban them.</td><td>Keys sit on laptops; the agent's actions are invisible.</td><td class="us" style="color:var(--text)">Keys in Vault, sign-in through SSO, every action logged.</td></tr>
@@ -228,7 +228,7 @@
       <div><p class="label" style="margin-bottom:5px">Today</p><p>The question goes to an analyst and waits in the queue. The answer comes the next day, usually as a single number. Ask another analyst the same question and the number may differ.</p></div>
       <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The agent answers in the same thread. The number comes with the SQL query, assumptions, period and filters, so the answer can be checked. The metric formula is defined once in the catalogue, so every calculation uses the same definition.</p></div>
     </div>
-    <p class="how"><span class="label">How it works</span>The agent picks a metric from the catalogue and the slice it needs; the metric layer builds the query and adds the mandatory filters and corrections itself. If the catalogue has no such metric, the agent writes SQL with read-only access. The query runs under the asker's role. Rows from the warehouse reach a shared channel only if the channel is marked for them.</p>
+    <p class="how"><span class="label">How it works</span>The agent picks a metric from the catalogue and the slice it needs; the metric layer builds the query and adds the mandatory filters and corrections itself. If the catalogue has no such metric, the agent writes SQL with read-only access. The query runs under the asker's role. Rows from the warehouse reach a shared channel only if the channel is marked for them. If the data team runs its own quality checks, a line under the answer says that the data it used was flagged, since when, and whether the problem is fixed. The answer itself is never held back.</p>
     <div class="chips"><span class="chip a">product</span><span class="chip a">business</span><span class="chip a">analysts</span><span class="chip">query_metric</span></div>
   </div>
 
@@ -239,7 +239,7 @@
       <div><p class="label" style="margin-bottom:5px">Today</p><p>The alert arrives at night and sits until morning. In the morning the on-call engineer opens the log, looks for the last commit and checks the load on the warehouse. That is how the working day starts.</p></div>
       <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>By the time the engineer opens the thread, it already holds an incident card: what failed, the likely cause, the evidence and the proposed fix. The engineer checks the investigation and approves the fix.</p></div>
     </div>
-    <p class="how"><span class="label">How it works</span>An alert from a trusted bot starts the agent with a diagnostic set of tools. All of them are read-only: orchestrator runs and logs, repository history, warehouse diagnostics. The agent files the fix as a proposal. After approval it becomes a Draft MR or a tracker task. The agent deploys nothing to production.</p>
+    <p class="how"><span class="label">How it works</span>An alert from a trusted bot starts the agent with a diagnostic set of tools. All of them are read-only: orchestrator runs and logs, repository history, warehouse diagnostics. The agent files the fix as a proposal. After approval it becomes an MR or a tracker task. The agent deploys nothing to production.</p>
     <div class="chips"><span class="chip a">data engineers</span><span class="chip a">on-call</span><span class="chip">Airflow</span><span class="chip">GitLab</span></div>
   </div>
   <div class="foot"><span class="wm">1even<i>.lab</i></span><span>05</span></div>
@@ -256,10 +256,10 @@
     <h3 style="max-width:44ch">Reports and digests run on the server and are published on the platform</h3>
     <div class="ba">
       <div><p class="label" style="margin-bottom:5px">Today</p><p>One employee runs the digest from their own client. An HTML dashboard built by an agent is passed around as a file. Such a report has no address, no access control and no version history, and building a separate BI dashboard for it is not worth it.</p></div>
-      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. Reports export to PDF and CSV.</p></div>
+      <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. A published report can be taken down and brought back, and from the next release only the author sees a draft until it is published. Reports export to PDF and CSV and can be sent by email to yourself.</p></div>
     </div>
-    <p class="how"><span class="label">How it works</span>The simplest option is an answer delivered to a channel on a schedule. A permanent report gets a folder in the project repository with its queries and page, reviewed through an MR. The report's queries run with the permissions of whoever opens it. If a scheduled run produced no answer, recipients get nothing and the owner gets a message with the reason.</p>
-    <div class="chips"><span class="chip a">analysts</span><span class="chip a">business</span><span class="chip">metric_digest</span><span class="chip">report_build</span></div>
+    <p class="how"><span class="label">How it works</span>The simplest option is an answer delivered to a channel on a schedule. A permanent report gets a folder in the project repository with its queries and page, reviewed through an MR. The report's queries run with the permissions of whoever opens it. If a scheduled run produced no answer, recipients get nothing and the owner gets a message with the reason. From the next release, a larger question can be run as a research with a built-in method; the result is a report in the Research folder.</p>
+    <div class="chips"><span class="chip a">analysts</span><span class="chip a">business</span><span class="chip">metric_digest</span><span class="chip">report_build</span><span class="chip">research</span></div>
   </div>
 
   <div class="uc">
@@ -269,8 +269,8 @@
       <div><p class="label" style="margin-bottom:5px">Today</p><p>If the agent may not write, a person does all the work after the diagnosis. If it may, changes appear without review.</p></div>
       <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The agent takes the task as far as a proposal with a diff and a rationale. A person with write access to the project answers yes or no in the thread. The version they saw is the one applied. Who approved it and when is stored in a separate table.</p></div>
     </div>
-    <p class="how"><span class="label">How it works</span>The agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as a Draft MR. The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.</p>
-    <div class="chips"><span class="chip a">development</span><span class="chip a">data engineers</span><span class="chip">Draft MR</span><span class="chip">approvals</span><span class="chip">mr_review</span></div>
+    <p class="how"><span class="label">How it works</span>The agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as an MR that follows the repository's rules (on GitHub, a Draft pull request). The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.</p>
+    <div class="chips"><span class="chip a">development</span><span class="chip a">data engineers</span><span class="chip">MR</span><span class="chip">approvals</span><span class="chip">mr_review</span></div>
   </div>
   <div class="foot"><span class="wm">1even<i>.lab</i></span><span>06</span></div>
 </section>
@@ -288,8 +288,8 @@
       <div><p class="label" style="margin-bottom:5px">Today</p><p>Two or three people know how a metric is calculated and what caveats a table has. Part of it is written down in old threads. The agent does not see these rules and repeats mistakes the team has already worked through.</p></div>
       <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>The project has a memory: facts, a glossary, conventions, reviewed mistakes. A record can be bound to a table, a metric or a value. It then reaches the agent every time an answer touches that object.</p></div>
     </div>
-    <p class="how"><span class="label">How it works</span>People add records, some are imported from the wiki and the repository, and some the agent proposes itself after finished tasks. Whatever the model proposes goes into a review queue. Duplicates and noise are filtered out automatically; a person approves the rest. A small block of knowledge is assembled for each task. Mandatory conventions and bound records are passed in full. The log shows exactly what the agent received.</p>
-    <div class="chips"><span class="chip a">all teams</span><span class="chip">memory</span><span class="chip">skills from git</span></div>
+    <p class="how"><span class="label">How it works</span>People add records, some are imported from the wiki, the repository and chosen Slack channels, and some the agent proposes itself after finished tasks. When a person saves a record, the platform first shows what the metric catalogue already covers and what the record contradicts. Whatever the model proposes goes into a review queue. A new installation starts with a set of general analytics know-how, and when you connect ClickHouse or Airflow the platform offers the vendor's recommended skills. Duplicates and noise are filtered out automatically; a person approves the rest. A small block of knowledge is assembled for each task. Mandatory conventions and bound records are passed in full. The log shows exactly what the agent received.</p>
+    <div class="chips"><span class="chip a">all teams</span><span class="chip">memory</span><span class="chip">skills from git</span><span class="chip">Slack channels</span></div>
   </div>
 
   <div class="uc">
@@ -299,7 +299,7 @@
       <div><p class="label" style="margin-bottom:5px">Today</p><p>To add a report or connect a channel, the team files a task for developers and waits for a release.</p></div>
       <div class="after"><p class="label acc" style="margin-bottom:5px">With the platform</p><p>An employee describes what is needed in chat or in Claude. The platform does a dry run and shows the result. An administrator approves the proposal in the Inbox, and it starts working.</p></div>
     </div>
-    <p class="how"><span class="label">How it works</span>Projects, connections, agent prompts, metrics and schedules are stored as configuration. Changes from users follow the same path as the agent's writes: a proposal first, then approval. Industry logic lives in plugins. There is a pack for iGaming today: game catalogue ingestion, dictionary normalisation, industry corrections to metrics.</p>
+    <p class="how"><span class="label">How it works</span>Projects, connections, agent prompts, metrics and schedules are stored as configuration. Changes from users follow the same path as the agent's writes: a proposal first, then approval. Industry logic lives in plugins. There is a pack for iGaming today: game catalogue ingestion and review, dictionary normalisation, industry corrections to metrics.</p>
     <div class="chips"><span class="chip a">head of data</span><span class="chip a">analysts</span><span class="chip">propose_binding</span><span class="chip">dry_run_task</span></div>
   </div>
   <div class="foot"><span class="wm">1even<i>.lab</i></span><span>07</span></div>
@@ -323,7 +323,7 @@
     <div class="card"><h3>Data in shared channels</h3><p>In direct messages, data is available within the user's permissions and the limits of the source. The agent sends warehouse rows to a channel if the channel is marked for such data, belongs to the same project and Slack confirms it is internal.</p></div>
     <div class="card"><h3>Keys</h3><p>The agent only sees key names. The key value is not passed to the model; the server injects it when the call is allowed. It does not appear in answers, logs or traces.</p></div>
     <div class="card"><h3>Accounts and roles</h3><p>Sign-in goes through corporate SSO. Accounts, roles and project levels can be synchronised with directory groups. If the directory is unavailable, the platform changes nothing. If a person is removed from a group, access is revoked.</p></div>
-    <div class="card"><h3>Audit log</h3><p>Each call records who started it, which agent ran it and what changed. Approvals are stored in a separate table.</p></div>
+    <div class="card"><h3>Audit log</h3><p>Each call records who started it, which agent ran it and what changed. Approvals are stored in a separate table, and the Inbox shows who approved or rejected each proposal.</p></div>
     <div class="card"><h3>Model</h3><p>The model is connected through LiteLLM, and a local one can be used. With a cloud model the task context is sent to its provider, which is worth keeping in mind when choosing.</p></div>
   </div>
   <div class="foot"><span class="wm">1even<i>.lab</i></span><span>08</span></div>
@@ -708,7 +708,7 @@
   <div class="top"><svg viewBox="0 0 100 28" width="57" height="16"><use href="#mark"/></svg><span class="brand">1even Platform</span><span class="label">08 · Rollout</span></div>
   <p class="kicker">Where to start</p>
   <h2 style="max-width:30ch">You can start with a pilot on one team</h2>
-  <p class="lede">The platform tracks outcomes: a task is tied to a goal and a person accepts the result. When the pilot ends you will have a report on how many tasks were completed and accepted.</p>
+  <p class="lede">The platform tracks outcomes: a task is tied to a goal and a person accepts the result. A set of reference questions with known answers can run on a schedule to show whether answer quality holds. When the pilot ends you will have a report on how many tasks were completed and accepted.</p>
 
   <div class="grid g2 mt2" style="align-items:start">
     <div class="card">
@@ -733,13 +733,13 @@
       </div>
       <div class="card" style="margin-top:10px">
         <span class="label">What the platform works with today</span>
-        <p>ClickHouse and DuckDB, Airflow, GitLab, Outline, Asana, Slack, Entra ID and Keycloak.</p>
+        <p>ClickHouse and DuckDB, Airflow, GitLab and GitHub, Outline, Asana, Slack, email through Gmail, Entra ID and Keycloak.</p>
       </div>
       <div class="card" style="margin-top:10px">
         <span class="label">Limits of the current version</span>
         <ul class="dot">
-          <li>Slack is the only supported messenger. Reports are also available in the web UI, with export to PDF and CSV</li>
-          <li>The OAuth gateway for Claude Desktop is in development</li>
+          <li>Slack is the only supported messenger. Results can also go by email, and reports are available in the web UI with export to PDF and CSV</li>
+          <li>Claude Desktop and Claude Code connect with a personal token from the Access page. The built-in connector of claude.ai, which needs sign-in through OAuth, is not supported yet</li>
           <li>For now the 1even.lab team carries out the installation</li>
         </ul>
       </div>

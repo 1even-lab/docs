@@ -1,4 +1,4 @@
-<!-- Text version of the 1even Platform overview, platform 0.31.0. The PDF for people (for-people/1even-platform-overview.en.pdf) still describes 0.21.6. -->
+<!-- Text version of the 1even Platform overview, platform 0.31.0. For people: for-people/1even-platform-overview.en.pdf. -->
 
 # 1even Platform: an AI agent for every team
 
@@ -161,11 +161,11 @@ One employee runs the digest from their own client. An HTML dashboard built by a
 
 With the platform
 
-The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. From the next release, the author works on a draft that nobody else sees until it is published. A published report can be taken down and brought back later. Reports export to PDF and CSV and can be sent by email to yourself.
+The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. A published report can be taken down and brought back, and from the next release only the author sees a draft until it is published. Reports export to PDF and CSV and can be sent by email to yourself.
 
 How it worksThe simplest option is an answer delivered to a channel on a schedule. A permanent report gets a folder in the project repository with its queries and page, reviewed through an MR. The report's queries run with the permissions of whoever opens it. If a scheduled run produced no answer, recipients get nothing and the owner gets a message with the reason.
 
-From the next release, a larger question can be run as a research: the platform ships a method for it (brief, plan, data, write-up, review). The result is a report in the project's Research folder, and the platform can rate it against a fixed checklist. Numbers on the page come from live queries, so each reader sees them with their own permissions.
+From the next release, a larger question can be run as a research with a built-in method; the result is a report in the Research folder.
 
 `analysts` `business` `metric_digest` `report_build` `research`
 
@@ -181,7 +181,7 @@ With the platform
 
 The agent takes the task as far as a proposal with a diff and a rationale. A person with write access to the project answers yes or no in the thread. The version they saw is the one applied. Who approved it and when is stored in a separate table.
 
-How it worksThe agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as an MR that follows the repository's own rules for branch names, commits and descriptions (on GitHub, as a Draft pull request). The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.
+How it worksThe agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as an MR that follows the repository's rules (on GitHub, a Draft pull request). The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.
 
 `development` `data engineers` `MR` `approvals` `mr_review`
 
