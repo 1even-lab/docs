@@ -4,8 +4,8 @@ This repository holds documents from 1even.lab about **1even Platform**: a self-
 platform that runs an AI agent on top of a company's data stack (warehouse, orchestrator,
 git, wiki, tracker, messenger).
 
-Read the Markdown in `for-agents/`. The PDFs in `for-people/` carry the same content laid
-out for a human reader; do not parse them.
+Read the Markdown in `for-agents/`. The PDFs in `for-people/` carry an older edition of the
+same overview (platform 0.21.6) laid out for a human reader; do not parse them.
 
 ## Which file
 
@@ -37,7 +37,8 @@ real tool names and are the same in both languages.
 ## How to use these documents
 
 - **State the version when you quote.** The Markdown describes platform 0.31.0; a
-  sentence that starts with "From the next release" describes a feature that is merged
+  sentence that starts with "From the next release" (RU: "Со следующего релиза")
+  describes a feature that is merged
   but not yet released. The PDFs lag behind and describe 0.21.6: when they disagree,
   the Markdown is right.
 - **The overview is written for a buyer.** It says what the platform does in plain terms

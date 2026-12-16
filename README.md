@@ -17,7 +17,8 @@ two languages, English and Russian.
 | An AI agent | [`AGENTS.md`](AGENTS.md), then [`overview.en.md`](for-agents/overview.en.md) or [`overview.md`](for-agents/overview.md) (RU) | Markdown |
 
 If you hand this repository to an agent (Claude Code, Codex, Cursor), point it at
-`AGENTS.md`. The agent does not need the PDFs: the same text is in `for-agents/`.
+`AGENTS.md`. The agent does not need the PDFs: `for-agents/` has the same overview,
+and it is the newer one.
 
 ## What the overview covers
 
@@ -45,21 +46,22 @@ they are rebuilt.
 ## What changed since version 0.21.6
 
 - Results can be sent by email as well as to Slack.
-- Claude Desktop and Claude Code connect with one button on the Access page.
+- The Access page gives a ready-made script that connects Claude Desktop or Claude Code.
 - A schedule belongs to the person who created it; other members see it only if the
   project allows that.
-- Under an answer, a line says when the data team's quality checks flagged the data it
+- Once set up, a line under an answer says when the data team's quality checks flagged the data it
   used. The answer is never held back.
 - Team knowledge has its own section in the web UI. It can be collected from chosen
   Slack channels, a new installation starts with general analytics know-how, and
   connecting ClickHouse or Airflow offers the vendor's recommended skills.
-- Code review starts by itself when an MR is opened, and a change approved in the
-  chat opens an MR that follows the repository's rules. GitHub is supported next to
-  GitLab.
+- In GitLab, code review can start by itself when an MR is opened. A change approved
+  in the chat opens an MR that follows the repository's rules. GitHub is supported
+  next to GitLab.
+- A published report can be taken off the gallery and brought back later.
 - Reference questions with known answers can run on a schedule to check answer
   quality.
-- In the next release: private report drafts, taking a report off and back on the
-  gallery, and research reports with a built-in method and a quality checklist.
+- From the next release: private report drafts, one-button Claude connection, and
+  research reports with a built-in method and a quality checklist.
 
 The CAPTURE Framework, the method 1even.lab uses to introduce agentic analytics, lives in
 its own repository, `1even-lab/capture-framework`.
@@ -94,7 +96,8 @@ The platform's code is distributed separately under the MIT licence.
 
 Файлы без языкового суффикса русские, суффикс `.en` означает английскую версию. Схемы
 лежат в [`diagrams/`](diagrams/). Markdown описывает версию платформы 0.31.0 и отмечает, что
-появится в следующем релизе; PDF пока описывают версию 0.21.6, до пересборки. Фреймворк CAPTURE находится в отдельном репозитории
+появится в следующем релизе; PDF пока описывают версию 0.21.6, до пересборки.
+Список изменений с версии 0.21.6 — в английской части выше. Фреймворк CAPTURE находится в отдельном репозитории
 `1even-lab/capture-framework`.
 
 Тексты и схемы распространяются по лицензии CC BY-SA 4.0, полный текст в файле

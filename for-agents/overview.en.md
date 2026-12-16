@@ -1,4 +1,4 @@
-<!-- Text version of the 1even Platform overview. For people: for-people/1even-platform-overview.en.pdf. -->
+<!-- Text version of the 1even Platform overview, platform 0.31.0. The PDF for people (for-people/1even-platform-overview.en.pdf) still describes 0.21.6. -->
 
 # 1even Platform: an AI agent for every team
 
@@ -60,7 +60,7 @@ Chat, proposals waiting for approval, reports, team knowledge, schedules, access
 
 ### Claude Desktop, Claude Code, Codex, Cursor
 
-They connect to the platform as a tool server. The model reasons on the user's side; permissions and keys stay on the platform. Claude Desktop and Claude Code connect with one button on the Access page.
+They connect to the platform as a tool server. The model reasons on the user's side; permissions and keys stay on the platform. The Access page gives a ready-made script that connects Claude Desktop or Claude Code.
 
 ### Schedules and alerts
 
@@ -93,8 +93,8 @@ The platform and the permission model are shared. Projects differ: each team has
 | Team | How they work today | Where it breaks down | What the platform adds |
 | Analysts | Claude Code or Cursor connected to the DWH, with their own skills. | Everyone has their own formulas and skills, access runs on personal keys, results stay on the laptop. | A shared metric catalogue and skills from git, queries under a personal account, reports published on the platform. |
 | Product and business | They ask a Slack bot or upload an export into a chat with a model. | The bot runs under a service account; the export goes stale. | An answer from the DWH under their own permissions, with the query and the period. Metric subscriptions. |
-| Data engineers and on-call | They go through the log with an agent in the IDE once they sit down to the incident. | The investigation starts in the morning; context is gathered by hand. | The investigation starts from the alert; the fix arrives as a Draft MR for approval. |
-| Development | AI review in the IDE or in CI. | The reviewer does not know the data conventions or the team's past mistakes. | Review against the repository conventions and project memory: it starts when an MR is opened, comments go into the MR itself, an approval when nothing is broken. |
+| Data engineers and on-call | They go through the log with an agent in the IDE once they sit down to the incident. | The investigation starts in the morning; context is gathered by hand. | The investigation starts from the alert; the fix arrives as an MR after approval. |
+| Development | AI review in the IDE or in CI. | The reviewer does not know the data conventions or the team's past mistakes. | Review against the repository conventions and project memory: in GitLab it can start by itself when an MR is opened, comments go into the MR itself, an approval when nothing is broken. |
 | Finance and restricted areas | Agents are not connected: the data is too sensitive. | The team is left without a tool. | A separate project with its own roles; rows go to direct messages only. |
 | Head of data | Hears about agents in conversation. | No view of who uses what, or whether it helps. | An audit log of calls and an outcome review for each task. |
 | Security and IT | They allow agents case by case or ban them. | Keys sit on laptops; the agent's actions are invisible. | Keys in Vault, sign-in through SSO, every action logged. |
@@ -143,7 +143,7 @@ With the platform
 
 By the time the engineer opens the thread, it already holds an incident card: what failed, the likely cause, the evidence and the proposed fix. The engineer checks the investigation and approves the fix.
 
-How it worksAn alert from a trusted bot starts the agent with a diagnostic set of tools. All of them are read-only: orchestrator runs and logs, repository history, warehouse diagnostics. The agent files the fix as a proposal. After approval it becomes a Draft MR or a tracker task. The agent deploys nothing to production.
+How it worksAn alert from a trusted bot starts the agent with a diagnostic set of tools. All of them are read-only: orchestrator runs and logs, repository history, warehouse diagnostics. The agent files the fix as a proposal. After approval it becomes an MR or a tracker task. The agent deploys nothing to production.
 
 `data engineers` `on-call` `Airflow` `GitLab`
 
@@ -161,11 +161,11 @@ One employee runs the digest from their own client. An HTML dashboard built by a
 
 With the platform
 
-The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. From the next release, the author works on a draft that nobody else sees until it is published. A published report can be taken down and bring it back later. Reports export to PDF and CSV and can be sent by email.
+The schedule lives on the server. A report opens as a page on the platform, and access follows the project level. Every version has an author, and the previous one can be restored. From the next release, the author works on a draft that nobody else sees until it is published. A published report can be taken down and brought back later. Reports export to PDF and CSV and can be sent by email to yourself.
 
 How it worksThe simplest option is an answer delivered to a channel on a schedule. A permanent report gets a folder in the project repository with its queries and page, reviewed through an MR. The report's queries run with the permissions of whoever opens it. If a scheduled run produced no answer, recipients get nothing and the owner gets a message with the reason.
 
-From the next release, a larger question can be run as a research: the platform ships a method for it (brief, plan, data, write-up, review). The result is a report in the project's Research folder, and the platform rates it against a fixed checklist. Numbers on the page come from live queries, so each reader sees them with their own permissions.
+From the next release, a larger question can be run as a research: the platform ships a method for it (brief, plan, data, write-up, review). The result is a report in the project's Research folder, and the platform can rate it against a fixed checklist. Numbers on the page come from live queries, so each reader sees them with their own permissions.
 
 `analysts` `business` `metric_digest` `report_build` `research`
 
@@ -183,7 +183,7 @@ The agent takes the task as far as a proposal with a diff and a rationale. A per
 
 How it worksThe agent has no write tool, only tools for proposals. After a proposal the task pauses. When approval arrives, the executor applies the proposal without calling the model again, and first checks that the source file has not changed. Code changes open as an MR that follows the repository's own rules for branch names, commits and descriptions (on GitHub, as a Draft pull request). The one exception is the MR reviewer. It only checks someone else's MR against the repository's written rules, so it posts its thread in the MR itself and approves the commit when nothing is broken. The approval is advisory; a person decides the merge.
 
-`development` `data engineers` `Draft MR` `approvals` `mr_review`
+`development` `data engineers` `MR` `approvals` `mr_review`
 
 Scenarios
 
