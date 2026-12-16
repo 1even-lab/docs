@@ -50,6 +50,9 @@ In `source/`: edit `1even-platform-overview.html` (Russian, styles live here) an
 Print each HTML page to PDF with headless Chrome or Chromium (A4, backgrounds on, no
 header or footer) and check that each PDF still has 12 pages. Fonts load from Google
 Fonts, so printing needs network access. Mirror text changes in `for-agents/`.
+The Russian diagrams are inline in the Russian page: after changing `gen_diagram.py`
+or `gen_memory_diagram.py`, regenerate the SVG, paste it into the page, and copy all
+four SVGs to `diagrams/`.
 
 ## What changed since version 0.21.6
 
